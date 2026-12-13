@@ -202,6 +202,7 @@ Seamless black frame with a soft, almost invisible gradient; a clean closed spac
 - 泰文：Noto Sans Thai；印地文、马拉地文等天城文：Noto Sans Devanagari；其他文字用对应的 Noto Sans <文字名>。
 - 同一支片子里，各语言尽量用同一家族、同一字重，保持视觉统一；中日韩与拉丁混排时，让两种字体的视觉大小和粗细接近。
 - SF Pro 的限制见第 5 节，各语言标题都不要默认用它。
+- **检查字体是否包含拉丁字母**：结尾卡常把拉丁字母写的品名和当地文字放在同一行。实测 Noto Sans Hebrew 和 Noto Sans Thai **不含拉丁字母**，品名会显示成方框（豆腐块）；Noto Sans Arabic、Noto Sans Devanagari 和 Noto Sans CJK 含拉丁字母。遇到这种情况，换成同时覆盖该文字和拉丁字母的字体（实测 Heebo、IBM Plex Sans Hebrew 含希伯来文和拉丁字母；Sarabun、Kanit 含泰文和拉丁字母），或把品名单独用拉丁字体排。
 
 **间距与断行**
 - 中文与西文、数字混排时中间加空格；汉字、假名字距接近 0。
@@ -230,11 +231,11 @@ Seamless black frame with a soft, almost invisible gradient; a clean closed spac
 
 - **每种语言都录应用在该语言下的真实界面**，不要截一张中文或英文界面再用修图把文字换成别的语言。假界面容易出现字体不一致、文字长度和布局不对、按钮错位，也与审核指南要求的「准确反映应用」相冲突。
 - 如果应用本身还没支持某种语言，就不要做「该语言界面」的假录屏；可以只本地化标题、字幕和配音，界面保持应用真实支持的语言，或者先给应用加上该语言。
-- **macOS 上切换录屏语言**：
-  - 整个系统：系统设置 → 通用 → 语言与地区，把目标语言拖到首选语言最上面，按提示重新登录。会影响所有应用，录完记得切回来。
-  - 只改某个应用：系统设置 → 通用 → 语言与地区 → 应用程序，点「+」添加该应用并选择语言（应用需支持该语言）。
-  - 临时启动：在终端用 `open -n -a "/Applications/<App>.app" --args -AppleLanguages '(ja)'` 之类的参数启动，只影响这一次启动；不同应用支持情况不同，录之前先确认界面确实变了。
-  - 沙盒应用或从 App Store 安装的版本，以上方式的效果可能不同，以实际界面为准。
+- **macOS 上切换录屏语言**（以下步骤来自 Apple 官方文档）：
+  - 整个系统：苹果菜单 → 系统设置 → 通用 → 语言与地区，在顶部的「首选语言」列表里把目标语言拖到最上面。Apple 说明可能需要重新启动 Mac，所有应用才会显示这一更改；如果该语言不受支持，会使用列表中的下一种语言。会影响所有应用，录完记得改回来。（Apple 支持：Change the language your Mac uses）
+  - 只改某个应用：苹果菜单 → 系统设置 → 通用 → 语言与地区，前往「应用程序」：点「+」，从弹出式菜单中选择应用和语言，再点「添加」；要改已添加应用的语言，选中该应用后从弹出式菜单中选新语言；要从列表移除，选中应用后点「−」，该应用会恢复默认语言。如果应用处于打开状态，可能需要退出并重新打开才能看到更改。（同上，Apple 支持页面「Choose the language you use for individual apps」一节）
+  - 开发阶段用 Xcode 运行：Product → Scheme → Edit Scheme，在 Run 的 Options 里从 **App Language** 弹出菜单选择语言、从 **App Region** 选择地区；选 System Language / System Region 则跟随设备设置。如果改的是模拟器或真机的「语言与地区」设置，整个操作系统都会跟着变，而不只是你的应用。（Apple Developer：Testing localizations when running your app）
+  - 启动参数：Apple 文档给出的等价做法是加启动参数 `-AppleLanguages "(de)"`（德语）和 `-AppleLocale "fr_FR"`（地区），文档中是通过 scheme 编辑器的 Arguments 添加的。这条适合从 Xcode 或自己的工程启动开发版本；已打包或上架的应用，优先用上面的「应用程序」单独语言设置。（Apple Developer Library：Testing Your Internationalized App）
 - 录屏时同时检查：系统菜单栏、输入法图标、日期时间格式、右到左语言下的窗口布局是否符合该语言；演示数据（文件名、示例文本）也尽量换成该语言读者熟悉的内容，但不要包含隐私。
 - 每种语言的录屏按同一套操作脚本、同样的节奏录，方便在同一时间线上替换。
 
@@ -257,33 +258,78 @@ Seamless black frame with a soft, almost invisible gradient; a clean closed spac
 - 阿拉伯文、希伯来文、波斯文、乌尔都文、印地文、泰文等需要字形处理的文字：**把标题渲染成透明 PNG**，用支持复杂文字排版的引擎生成，例如开启 libraqm 的 Pillow（`ImageFont.Layout.RAQM`，可设置 `direction='rtl'`、`language=...`）、浏览器/HTML 截图、或设计软件导出；再用 `overlay` 叠到视频上。或者用 **libass 字幕**（`subtitles=title_ar.ass:fontsdir=<字体目录>`，需要 ffmpeg 编译时启用 libass、fribidi、harfbuzz），在 .ass 里写好字体、字号、位置和淡入淡出。
 - 不管哪种方式，渲染后都截一张图，请懂该语言的人确认字形、顺序和断行正确。
 
-**PNG 标题叠层示例**：
+**PNG 标题叠层示例**（`-loop 1` 读入的 PNG 是无限长的输入，必须加 `-shortest`，否则输出不会结束）：
 ```bash
-ffmpeg -i master_no_titles.mp4 -loop 1 -i titles_ar/hook.png   -filter_complex "[1:v]fade=t=in:st=0:d=0.4:alpha=1,fade=t=out:st=2.2:d=0.4:alpha=1[t];[0:v][t]overlay=(W-w)/2:(H-h)/2:enable='between(t,0,2.6)'"   -c:v libx264 -crf 16 -c:a copy master_ar_titles.mp4
+ffmpeg -i master_no_titles.mp4 -loop 1 -i titles_ar/hook.png \
+  -filter_complex "[1:v]format=rgba,fade=t=in:st=0:d=0.4:alpha=1,fade=t=out:st=2.2:d=0.4:alpha=1[t];[0:v][t]overlay=(W-w)/2:(H-h)/2:enable='between(t,0,2.6)'" \
+  -shortest -c:v libx264 -crf 16 -c:a copy master_ar_titles.mp4
 ```
 
-**按语言批量渲染示例**（文案表 `copy.csv` 的表头为 `key,zh-Hans,en,ja,...`；这里假设每种语言的标题已按上面的方法生成 PNG，放在 `titles_<lang>/`，各语言录屏合成好的无标题母版为 `base_<lang>.mp4`）：
+**按语言批量渲染示例**（已在 FFmpeg 7.1 上用 7 种语言 zh-Hans、en、ja、ar、hi、he、th × 16:9 / 9:16 实际跑通）：文案表 `copy.csv` 的表头为 `key,zh-Hans,en,ja,...`，脚本用 Python 的 `csv` 模块读表头得到语言列表；每种语言的标题 PNG 预先按上面的方法生成，放在 `titles_<lang>_<aspect>/hook.png` 和 `end_tagline.png`；各语言录屏合成好的无标题母版为 `base_<lang>_<aspect>.mp4`；同名的 `product_<时长>_<画幅>_<lang>.srt` 存在时，额外生成带软字幕轨的版本。
 ```bash
 #!/usr/bin/env bash
+# 按语言批量渲染：从文案表 copy.csv 的表头读取语言列表；
+# 每种语言的标题 PNG 预先放在 titles_<lang>_<aspect>/hook.png 和 end_tagline.png；
+# 各语言无标题母版为 base_<lang>_<aspect>.mp4。
 set -euo pipefail
 PRODUCT=product
 DUR=15s
-for lang in zh-Hans en ja ko de ar; do
+COPY=copy.csv
+
+# 用 Python 的 csv 模块读表头，正确处理带引号、逗号的单元格；去掉可能的 UTF-8 BOM
+mapfile -t LANGS < <(python3 - "$COPY" <<'PY'
+import csv, sys
+with open(sys.argv[1], encoding="utf-8-sig", newline="") as f:
+    header = next(csv.reader(f))
+for lang in header[1:]:
+    lang = lang.strip()
+    if lang:
+        print(lang)
+PY
+)
+
+for lang in "${LANGS[@]}"; do
   for aspect in 16x9 9x16; do
     base="base_${lang}_${aspect}.mp4"
+    hook="titles_${lang}_${aspect}/hook.png"
+    end="titles_${lang}_${aspect}/end_tagline.png"
     out="${PRODUCT}_${DUR}_${aspect}_${lang}.mp4"
-    # 标题 PNG 由各语言的排版引擎预先生成：titles_${lang}_${aspect}/hook.png 等
-    ffmpeg -y -i "$base" -loop 1 -i "titles_${lang}_${aspect}/hook.png" -loop 1 -i "titles_${lang}_${aspect}/end_tagline.png" \
-      -filter_complex "[1:v]format=rgba,fade=t=in:st=0:d=0.4:alpha=1[h];[2:v]format=rgba,fade=t=in:st=0:d=0.4:alpha=1[e];\
-[0:v][h]overlay=(W-w)/2:H*0.12:enable='between(t,0,2.5)'[v1];\
-[v1][e]overlay=(W-w)/2:(H-h)/2:enable='gte(t,12)'[v]" \
-      -map "[v]" -map 0:a? -c:v libx264 -b:v 11M -pix_fmt yuv420p -r 30 \
+    for f in "$base" "$hook" "$end"; do
+      [ -f "$f" ] || { echo "缺少文件: $f" >&2; exit 1; }
+    done
+    # -loop 1 的 PNG 是无限长输入，必须用 -shortest 让输出在母版结束时停止
+    ffmpeg -hide_banner -loglevel error -y \
+      -i "$base" -loop 1 -i "$hook" -loop 1 -i "$end" \
+      -filter_complex "[1:v]format=rgba,fade=t=in:st=0:d=0.4:alpha=1[h];[2:v]format=rgba,fade=t=in:st=0:d=0.4:alpha=1[e];[0:v][h]overlay=(W-w)/2:H*0.12:enable='between(t,0,2.5)'[v1];[v1][e]overlay=(W-w)/2:(H-h)/2:enable='gte(t,12)'[v]" \
+      -map "[v]" -map 0:a? -shortest \
+      -c:v libx264 -b:v 11M -pix_fmt yuv420p -r 30 \
       -c:a aac -b:a 256k -ar 48000 -movflags +faststart "$out"
-    # 可选：挂上该语言的软字幕
-    # ffmpeg -y -i "$out" -i "${PRODUCT}_${DUR}_${aspect}_${lang}.srt" -c copy -c:s mov_text "${PRODUCT}_${DUR}_${aspect}_${lang}_softsub.mp4"
+    echo "完成: $out"
+    # 可选：挂上该语言的软字幕（mov_text 轨道）
+    srt="${PRODUCT}_${DUR}_${aspect}_${lang}.srt"
+    if [ -f "$srt" ]; then
+      ffmpeg -hide_banner -loglevel error -y -i "$out" -i "$srt" \
+        -map 0:v -map 0:a? -map 1:0 -c copy -c:s mov_text \
+        -metadata:s:s:0 language="$lang" \
+        "${PRODUCT}_${DUR}_${aspect}_${lang}_softsub.mp4"
+    fi
   done
 done
 ```
+要点：
+- **必须加 `-shortest`**：`-loop 1` 的 PNG 输入没有结尾，不加时输出会一直延长。实测原脚本漏了这一项，15 秒的母版被写成了 2074 秒（约 34 分钟）的文件，只能手动终止。
+- PNG 输入先 `format=rgba` 再 `fade=...:alpha=1`，保证淡入淡出作用在透明度上。
+- 缺文件时脚本会报「缺少文件」并停止，不会生成半成品。
+- 输出后用 `ffprobe` 检查时长是否等于母版时长。
+
+**烧录字幕（libass）**：把该语言的 SRT 烧进画面，并指定该语言字体：
+```bash
+ffmpeg -i product_15s_16x9_ar.mp4 \
+  -vf "subtitles=product_15s_16x9_ar.srt:force_style='FontName=Noto Sans Arabic,FontSize=22,Outline=1,MarginV=30'" \
+  -c:v libx264 -crf 18 -c:a copy product_15s_16x9_ar_burned.mp4
+```
+实测 libass 烧录的中文、日文、阿拉伯文、印地文、希伯来文、泰文字幕字形和顺序都正确。SRT 的默认样式按 384×288 的坐标系缩放，`FontSize` 要按实际画面大小调整。
+
 从 CSV 读取某一格可以用 `python3 -c` 或 `csvkit`，避免文案里的逗号、引号把简单的 `cut` 弄乱。
 
 **命名规则**：`<产品>_<时长>_<画幅>_<语言>[_<用途>].<后缀>`，例如 `product_15s_16x9_en.mp4`、`product_30s_9x16_ja.mp4`、`product_30s_16x9_ar_appstore.mp4`、`product_30s_16x9_de.srt`。语言代码全片统一，和 App Store Connect 的本地化对应起来。
@@ -316,6 +362,9 @@ done
 - [App Review Guidelines（2.3.4 预览只能用应用本身的屏幕录制）](https://developer.apple.com/app-store/review/guidelines/)
 - [W3C: Text size in translation（引用 IBM 的文字膨胀数据）](https://www.w3.org/International/articles/article-text-size)
 - [SIL Open Font License](https://scripts.sil.org/OFL)
+- [Apple 支持：Change the language your Mac uses（含为单个应用选择语言）](https://support.apple.com/guide/mac-help/change-the-system-language-mh26684/mac)
+- [Apple Developer：Testing localizations when running your app（Xcode scheme 的 App Language）](https://developer.apple.com/documentation/xcode/testing-localizations-when-running-your-app)
+- [Apple Developer Library：Testing Your Internationalized App（-AppleLanguages 启动参数）](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPInternational/TestingYourInternationalApp/TestingYourInternationalApp.html)
 - [HIG Typography](https://developer.apple.com/design/human-interface-guidelines/typography)、[Fonts for Apple platforms](https://developer.apple.com/fonts/)
 - [Manfrotto: How to shoot cinematic tech videos like Apple](https://www.manfrotto.com/global-en/stories/how-to-shoot-cinematic-tech-videos-like-apple/)
 - [9to5Mac: Apple keynote transitions](https://9to5mac.com/2023/06/21/apple-keynote-videos-transitions-and-editing/)、[DFI: How Apple films keynote transitions](https://www.dfirentals.com/news/how-apple-films-keynote-transitions)
