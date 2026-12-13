@@ -236,6 +236,8 @@ Seamless black frame with a soft, almost invisible gradient; a clean closed spac
   - 只改某个应用：苹果菜单 → 系统设置 → 通用 → 语言与地区，前往「应用程序」：点「+」，从弹出式菜单中选择应用和语言，再点「添加」；要改已添加应用的语言，选中该应用后从弹出式菜单中选新语言；要从列表移除，选中应用后点「−」，该应用会恢复默认语言。如果应用处于打开状态，可能需要退出并重新打开才能看到更改。（同上，Apple 支持页面「Choose the language you use for individual apps」一节）
   - 开发阶段用 Xcode 运行：Product → Scheme → Edit Scheme，在 Run 的 Options 里从 **App Language** 弹出菜单选择语言、从 **App Region** 选择地区；选 System Language / System Region 则跟随设备设置。如果改的是模拟器或真机的「语言与地区」设置，整个操作系统都会跟着变，而不只是你的应用。（Apple Developer：Testing localizations when running your app）
   - 启动参数：Apple 文档给出的等价做法是加启动参数 `-AppleLanguages "(de)"`（德语）和 `-AppleLocale "fr_FR"`（地区），文档中是通过 scheme 编辑器的 Arguments 添加的。这条适合从 Xcode 或自己的工程启动开发版本；已打包或上架的应用，优先用上面的「应用程序」单独语言设置。（Apple Developer Library：Testing Your Internationalized App）
+  - 已打包的应用也可以临时用终端启动：`open -n -a <应用名> --args -AppleLanguages '(de)'`。实测（macOS 27.2.1，系统语言为简体中文）：计算器以这条命令启动后菜单栏全部变成德语（Rechner、Bearbeiten、Darstellung…），只影响这次启动，不改任何设置，录完退出即可。官方文档没写这种用法，录屏前先看一眼菜单确认已生效。
+  - 不要用 `defaults write <bundle-id> AppleLanguages` 代替系统设置：实测对沙盒应用（如文本编辑）会报「Could not write domain」写不进去。
 - 录屏时同时检查：系统菜单栏、输入法图标、日期时间格式、右到左语言下的窗口布局是否符合该语言；演示数据（文件名、示例文本）也尽量换成该语言读者熟悉的内容，但不要包含隐私。
 - 每种语言的录屏按同一套操作脚本、同样的节奏录，方便在同一时间线上替换。
 
