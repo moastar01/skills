@@ -1,0 +1,11 @@
+locale,name,subtitle,keywords,promotional_text,description,whats_new,support_url,marketing_url,privacy_policy_url
+zh-Hans,示例架,复制过的内容，随手找回来,"剪贴板,粘贴板,历史记录,复制粘贴,文件中转,截图标注,效率工具,快捷键",新增按应用筛选剪贴历史，找东西更快。,"示例架把你复制过的文字、图片和文件按时间排好，需要时一键找回。
+
+主要功能：
+- 自动保存剪贴历史
+- 按应用和类型筛选
+- 文件临时存放架",修复若干问题。,https://example.com/zh/support,https://example.com/zh,https://example.com/zh/privacy
+en-US,Shelfie,Find copied items fast,"clipboard,pasteboard,history,copy paste,file shelf,productivity",Filter clipboard history by app.,"Shelfie keeps the text, images and files you copied in order so you can find them again.",Bug fixes.,https://example.com/support,https://example.com,https://example.com/privacy
+ja,Shelfie,コピーした内容をすぐ取り出す,"クリップボード,コピー履歴,貼り付け,ファイル置き場,効率化",アプリごとに履歴を絞り込めます。,"Shelfie はコピーしたテキスト、画像、ファイルを順番に保存し、必要なときにすぐ取り出せます。",不具合を修正しました。,https://example.com/ja/support,https://example.com/ja,https://example.com/ja/privacy
+de-DE,Shelfie,Kopiertes schnell wiederfinden,"Zwischenablage,Kopieren,Verlauf,Einfügen,Ablage,Produktivität",Verlauf jetzt nach App filtern.,"Shelfie merkt sich kopierte Texte, Bilder und Dateien, damit du sie schnell wiederfindest.",Fehlerbehebungen.,https://example.com/de/support,https://example.com/de,https://example.com/de/privacy
+ar-SA,Shelfie,اعثر على ما نسخته بسرعة,"الحافظة,نسخ,سجل,لصق,رف الملفات,إنتاجية",صفِّ السجل حسب التطبيق.,"يحفظ Shelfie النصوص والصور والملفات التي نسختها بالترتيب لتجدها بسرعة عند الحاجة.",إصلاحات للأخطاء.,https://example.com/ar/support,https://example.com/ar,https://example.com/ar/privacy

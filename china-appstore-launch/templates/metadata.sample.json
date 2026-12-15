@@ -1,0 +1,62 @@
+[
+  {
+    "locale": "zh-Hans",
+    "name": "示例架",
+    "subtitle": "复制过的内容，随手找回来",
+    "keywords": "剪贴板,粘贴板,历史记录,复制粘贴,文件中转,截图标注,效率工具,快捷键",
+    "promotional_text": "新增按应用筛选剪贴历史，找东西更快。",
+    "description": "示例架把你复制过的文字、图片和文件按时间排好，需要时一键找回。\n\n主要功能：\n- 自动保存剪贴历史\n- 按应用和类型筛选\n- 文件临时存放架",
+    "whats_new": "修复若干问题。",
+    "support_url": "https://example.com/zh/support",
+    "marketing_url": "https://example.com/zh",
+    "privacy_policy_url": "https://example.com/zh/privacy"
+  },
+  {
+    "locale": "en-US",
+    "name": "Shelfie",
+    "subtitle": "Find copied items fast",
+    "keywords": "clipboard,pasteboard,history,copy paste,file shelf,productivity",
+    "promotional_text": "Filter clipboard history by app.",
+    "description": "Shelfie keeps the text, images and files you copied in order so you can find them again.",
+    "whats_new": "Bug fixes.",
+    "support_url": "https://example.com/support",
+    "marketing_url": "https://example.com",
+    "privacy_policy_url": "https://example.com/privacy"
+  },
+  {
+    "locale": "ja",
+    "name": "Shelfie",
+    "subtitle": "コピーした内容をすぐ取り出す",
+    "keywords": "クリップボード,コピー履歴,貼り付け,ファイル置き場,効率化",
+    "promotional_text": "アプリごとに履歴を絞り込めます。",
+    "description": "Shelfie はコピーしたテキスト、画像、ファイルを順番に保存し、必要なときにすぐ取り出せます。",
+    "whats_new": "不具合を修正しました。",
+    "support_url": "https://example.com/ja/support",
+    "marketing_url": "https://example.com/ja",
+    "privacy_policy_url": "https://example.com/ja/privacy"
+  },
+  {
+    "locale": "de-DE",
+    "name": "Shelfie",
+    "subtitle": "Kopiertes schnell wiederfinden",
+    "keywords": "Zwischenablage,Kopieren,Verlauf,Einfügen,Ablage,Produktivität",
+    "promotional_text": "Verlauf jetzt nach App filtern.",
+    "description": "Shelfie merkt sich kopierte Texte, Bilder und Dateien, damit du sie schnell wiederfindest.",
+    "whats_new": "Fehlerbehebungen.",
+    "support_url": "https://example.com/de/support",
+    "marketing_url": "https://example.com/de",
+    "privacy_policy_url": "https://example.com/de/privacy"
+  },
+  {
+    "locale": "ar-SA",
+    "name": "Shelfie",
+    "subtitle": "اعثر على ما نسخته بسرعة",
+    "keywords": "الحافظة,نسخ,سجل,لصق,رف الملفات,إنتاجية",
+    "promotional_text": "صفِّ السجل حسب التطبيق.",
+    "description": "يحفظ Shelfie النصوص والصور والملفات التي نسختها بالترتيب لتجدها بسرعة عند الحاجة.",
+    "whats_new": "إصلاحات للأخطاء.",
+    "support_url": "https://example.com/ar/support",
+    "marketing_url": "https://example.com/ar",
+    "privacy_policy_url": "https://example.com/ar/privacy"
+  }
+]
