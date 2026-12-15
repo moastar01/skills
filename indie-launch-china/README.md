@@ -22,6 +22,16 @@ Copy the whole `indie-launch-china/` folder into your tool's skills directory (f
 Inputs: product info per language (name, one-liner, problem, features, audience, differentiator, platforms, price, links), launch date, channels, locale list.
 Outputs: a dated timeline, per-channel per-locale post drafts, campaign tokens, a metrics sheet, a press-kit checklist, a review template and a check report.
 
+## 最快上手 / Quick start
+
+```bash
+cp templates/product.example.json product.json      # 填你的产品信息（每种语言一份）/ fill in your product per locale
+python3 scripts/launch_kit.py --product product.json --launch-date 2027-01-12 --locales zh-Hans,en,ja --out launch-kit/
+```
+
+先看 `launch-kit/timeline.md`（每天做什么），再把 `launch-kit/posts/<语言>/<渠道>.md` 逐篇用自己的话改写后发出；终端会列出还没替换的 `[价格]` 等待填项。
+Start with `launch-kit/timeline.md`, then rewrite each draft in `launch-kit/posts/<locale>/<channel>.md` in your own words before posting; the script lists any leftover placeholders such as `[price]`.
+
 ## 文件 / Files
 
 | 文件 | 说明 / Description |

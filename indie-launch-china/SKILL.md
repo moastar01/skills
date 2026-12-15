@@ -36,6 +36,23 @@ Copy the whole `indie-launch-china/` folder into your tool's skills directory (f
 - 每个渠道、每种语言一份帖子草稿（`posts/<locale>/<channel>.md`），需要你用自己的话再改一遍。
 - 各渠道的 App Store campaign token（`campaigns.csv`）、数据跟踪表（`metrics.csv`）、press kit 清单、复盘模板，以及长度和缺字段检查报告（`report.json`）。
 
+## 最快上手 / Quick start
+
+```bash
+cd indie-launch-china
+cp templates/product.example.json product.json        # 改成你的产品：名称、一句话、3 个功能、价格、链接（每种语言一份）
+python3 scripts/launch_kit.py --product product.json --launch-date 2027-01-12 \
+  --locales zh-Hans,en,ja --campaign-prefix tuckivo --out launch-kit/
+```
+
+然后按这个顺序用生成的文件：
+1. `launch-kit/timeline.md`：每天要做的事，已换算成具体日期和星期，Product Hunt 上线时间换算成北京时间。
+2. `launch-kit/posts/<语言>/<渠道>.md`：帖子草稿。**每一篇都用自己的话重写一遍再发**（V2EX 不接受 AI 生成内容，少数派要求披露 AI 辅助），终端会提示还没替换的 `[价格]` 这类待填项。
+3. `launch-kit/campaigns.csv`：各渠道的 App Store campaign token，在 product.json 里填上 `app_store_id` 和 `provider_token` 后会直接生成完整链接。
+4. 发布后每天填 `metrics.csv`，T+30 填 `retro.md`。
+
+只想要某一个平台的帖子时，不用跑脚本，直接看第 4–6 节对应渠道的格式和模板。
+
 ## 1. 发布前先确认的三件事
 
 1. **产品已经能被陌生人用起来**：用一台没装过的设备、一个新账号，从下载走到核心功能。Product Hunt 官方也建议发布前在干净环境里以新用户身份走一遍主流程。
@@ -49,7 +66,7 @@ Copy the whole `indie-launch-china/` folder into your tool's skills directory (f
 | 节点 | 阶段 | 要做的事 |
 |---|---|---|
 | T-14 | 准备 | 定目标和指标；确认版本已提交审核或留足审核时间；整理产品信息表（每种语言一份）；准备 press kit |
-| T-14 | 准备 | 如希望被 App Store 编辑推荐：提交 Featuring Nomination。Apple 建议尽早提交，至少提前 3 周，所以最好在 T-21 之前 |
+| T-14 | 准备 | 如希望被 App Store 编辑推荐：提交 Featuring Nomination。Apple 建议至少提前 3 周，所以最好在 T-21 之前就交；到 T-14 还没交就马上交 |
 | T-12 | 准备 | 写各渠道草稿，再用自己的话改写；核对 AI 内容规则（V2EX、少数派，见第 4、5 节） |
 | T-10 | 预热 | 少数派注册并实名认证；走「投稿编辑部」的要确认首发条件并预留审阅时间 |
 | T-10 | 预热 | X 开始分享开发过程；Product Hunt 完善个人资料，正常参与社区讨论 |
@@ -406,7 +423,7 @@ I'd love your feedback: {question}
 
 **Campaign link 要点（官方）**：
 - 在 App Store Connect 的 Analytics 标签中生成；campaign 名称即 campaign token，最多 30 个字符，可用字母数字、空格和部分标点，首尾不能是空格。
-- 链接形如 `https://apps.apple.com/app/apple-store/id<AppID>?pt=<provider token>&ct=<campaign token>&mt=8`。provider token 在第一次生成 campaign link 时得到，之后所有 campaign 共用。
+- 链接形如 `https://apps.apple.com/app/apple-store/id<AppID>?pt=<provider token>&ct=<campaign token>&mt=8`。provider token 在第一次生成 campaign link 时得到，之后所有 campaign 共用。Apple 示例里的 `mt=8` 是媒体类型参数；Mac 应用请照抄 App Store Connect 为你的应用生成的链接里的 `mt` 值（填到 product.json 的 `media_type_token`），不要自己猜。
 - App 还没有任何下载数据时无法生成 campaign link，需要在上线并产生下载至少 24 小时后再看。→ 新 App 首发当天可能拿不到分渠道链接，可以先用各平台自己的数据，之后补上。
 - 某项指标在所选日期范围内少于 5 时不会显示；campaign 需要至少 5 个不同用户的首次下载才会出现数据。
 - 用户点击 campaign link 后 24 小时内首次下载，计为该 campaign 的首次下载；点击过多个链接时，最近一次获得归因。

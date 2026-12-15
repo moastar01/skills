@@ -32,7 +32,7 @@ DEFAULT_TEMPLATES = HERE.parent / "templates" / "post-templates.json"
 TIMELINE = [
     (-14, "准备", "定发布目标和 1–2 个可量化指标；确认版本已提交审核或留足审核时间", "全部"),
     (-14, "准备", "整理产品信息表 product.json（每种语言一份），准备 press kit 素材", "全部"),
-    (-14, "准备", "如希望被 App Store 编辑推荐：在 App Store Connect 提交 Featuring Nomination（Apple 建议至少提前 3 周）", "App Store"),
+    (-14, "准备", "如希望被 App Store 编辑推荐：在 App Store Connect 提交 Featuring Nomination（Apple 建议至少提前 3 周；能更早就更早，到这一天还没交就马上交）", "App Store"),
     (-12, "准备", "写好各渠道草稿并自己改写一遍；V2EX 要求不要发 AI 生成内容，少数派要求披露 AI 辅助", "V2EX/少数派"),
     (-10, "预热", "少数派：注册并实名认证；如走「投稿编辑部」，确认满足首发要求并预留审阅时间", "少数派"),
     (-10, "预热", "X：开始分享开发过程、截图或 GIF；Product Hunt：完善个人资料，开始正常参与社区讨论", "X/Product Hunt"),
@@ -129,6 +129,11 @@ def x_weighted_length(text: str) -> int:
 
 
 # ---------------------------------------------------------------- helpers
+CJK_CHARS = "\u3000-\u303f\u3040-\u30ff\u3400-\u9fff\uff00-\uffef"
+CJK_GAP_RE = re.compile(f"(?<=[{CJK_CHARS}]) +(?=[{CJK_CHARS}])")
+TODO_RE = re.compile(r"\[[^\]\n]{1,20}\]")   # product.json 里留着的 [价格]、[price] 这类待填项
+
+
 def fill(template: str, data: dict) -> tuple[str, list[str]]:
     missing: list[str] = []
 
@@ -174,7 +179,11 @@ def write_csv(path: Path, header: list[str], rows: list[list]) -> None:
 def build(args: argparse.Namespace) -> int:
     product = json.loads(Path(args.product).read_text(encoding="utf-8"))
     templates = json.loads(Path(args.templates).read_text(encoding="utf-8"))
-    launch = dt.date.fromisoformat(args.launch_date or product.get("launch_date", ""))
+    raw_date = args.launch_date or product.get("launch_date", "")
+    try:
+        launch = dt.date.fromisoformat(raw_date)
+    except ValueError:
+        raise ValueError(f"发布日“{raw_date}”无效，格式应为 YYYY-MM-DD（例如 2027-01-12），可用 --launch-date 指定")
     locales = [s.strip() for s in args.locales.split(",") if s.strip()] if args.locales else list(product.get("locales", {}))
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -213,6 +222,11 @@ def build(args: argparse.Namespace) -> int:
                 fill_data = dict(base["en"])
                 fill_data.setdefault("maker", product.get("maker", ""))
             text, missing = fill(tpl, fill_data)
+            if loc.split("-")[0] in ("zh", "ja"):
+                # 模板里「做了个 {name}」这类空格是给拉丁字母产品名留的；产品名是中文/日文时去掉两个汉字之间的空格
+                text = CJK_GAP_RE.sub("", text)
+            todo = sorted({m for v in fill_data.values() if isinstance(v, str)
+                           for m in TODO_RE.findall(v) if m in text})
             note = []
             if loc.split("-")[0] != "zh" and ch in ZH_ONLY:
                 note.append(f"> 说明：{CHANNELS[ch]} 以中文用户为主；{loc} 版本只在你确实要面向该语言用户时使用，否则跳过。")
@@ -221,6 +235,8 @@ def build(args: argparse.Namespace) -> int:
             body = (f"<!-- {CHANNELS[ch]} / {loc} -->\n" + ("\n".join(note) + "\n\n" if note else "") + text.strip() + "\n")
             (out / "posts" / loc / f"{ch}.md").write_text(body, encoding="utf-8")
             info: dict = {"missing": missing}
+            if todo:
+                info["todo_placeholders"] = todo
             if ch in ("x", "x_thread"):
                 parts = [p for p in re.split(r"\n\s*\n", text.strip())] if ch == "x_thread" else [text.strip()]
                 lens = [x_weighted_length(p) for p in parts]
@@ -244,12 +260,14 @@ def build(args: argparse.Namespace) -> int:
         report["warnings"].append(f"campaign 前缀 {raw_prefix!r} 含非 ASCII 字符，已改为 {prefix!r}；建议用 --campaign-prefix 指定英文前缀")
     app_id = str(product.get("app_store_id", "")).strip()
     pt = str(product.get("provider_token", "")).strip()
+    # mt（media type token）照抄 App Store Connect 生成的第一条 campaign link 里的值；Apple 的示例是 iOS 的 8，Mac 应用以实际生成的为准
+    mt = str(product.get("media_type_token", "8")).strip() or "8"
     crows = []
     for ch in CAMPAIGN_CHANNELS:
         tok = campaign_token(prefix, ch, launch)
         link = ""
         if app_id and pt:
-            link = f"https://apps.apple.com/app/apple-store/id{app_id}?pt={pt}&ct={tok}&mt=8"
+            link = f"https://apps.apple.com/app/apple-store/id{app_id}?pt={pt}&ct={tok}&mt={mt}"
         crows.append([CHANNELS.get(ch, ch), tok, link, "token 最长 30 个字符；provider token(pt) 需先在 App Store Connect Analytics 里生成一次"])
     write_csv(out / "campaigns.csv", ["渠道", "campaign token (ct)", "campaign link", "备注"], crows)
 
@@ -275,6 +293,9 @@ def build(args: argparse.Namespace) -> int:
         print("警告：" + w)
     if problems:
         print("需要处理（缺字段或超长）：" + ", ".join(problems))
+    todos = sorted({t for v in report["posts"].values() for t in v.get("todo_placeholders", [])})
+    if todos:
+        print("发帖前记得替换这些待填项（见 report.json 的 todo_placeholders）：" + " ".join(todos))
     return 1 if (problems and args.strict) else 0
 
 

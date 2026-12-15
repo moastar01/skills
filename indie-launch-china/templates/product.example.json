@@ -3,6 +3,7 @@
   "maker": "moastar",
   "app_store_id": "1234567890",
   "provider_token": "",
+  "media_type_token": "8",
   "locales": {
     "zh-Hans": {
       "name": "示例清单",
