@@ -142,6 +142,9 @@ def main(argv: list[str] | None = None) -> int:
             warnings.append(f"{loc}: {key} 首尾有空格")
         if w > args.max_width:
             warnings.append(f"{loc}: “{name}” 显示宽度 {w} 超过 {args.max_width}，在访达、程序坞或菜单栏应用菜单中可能被截断，建议准备短名称")
+        short = vals.get("CFBundleName")
+        if key != "CFBundleName" and short and len(short) > 15:
+            warnings.append(f"{loc}: CFBundleName “{short}” 有 {len(short)} 个字符，Apple 文档写明最多 15 个字符")
         for k in NAME_KEYS:
             st = vals.get(f"__state__{k}")
             if st:

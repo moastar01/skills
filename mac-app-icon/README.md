@@ -23,6 +23,17 @@ Copy the whole mac-app-icon folder into your tool's skills directory, e.g. ~/.cl
 
 **输出 / Outputs**：格式选择建议、AppIcon.appiconset / .iconset / .icns、校验报告、菜单栏模板 imageset、各语言名称检查报告、上架前检查清单。
 
+## 最快上手 / Quick start
+
+```bash
+python3 -m pip install Pillow
+python3 scripts/generate_appiconset.py icon_1024.png -o MyApp/Assets.xcassets/AppIcon.appiconset --preview preview.png
+python3 scripts/validate_appiconset.py MyApp/Assets.xcassets/AppIcon.appiconset --alpha error
+python3 scripts/check_localized_names.py MyApp --locales zh-Hans,en,ja,de,ar
+```
+
+源图带透明时加 `--flatten '#FFFFFF'`。/ Add `--flatten '#FFFFFF'` if the source has transparency.
+
 ## 文件 / Files
 
 | 文件 | 说明 |

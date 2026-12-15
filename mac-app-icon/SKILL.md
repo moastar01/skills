@@ -49,6 +49,22 @@ Copy the whole mac-app-icon folder into your tool's skills directory (examples a
 - 菜单栏模板 imageset、各语言名称检查报告。
 - 上架前检查清单。
 
+## 最快上手 / Quick start
+
+最常见的情况是「手里有一张 1024 设计稿，要放进 Xcode 并顺利上传」：
+
+```bash
+python3 -m pip install Pillow
+python3 scripts/generate_appiconset.py icon_1024.png -o MyApp/Assets.xcassets/AppIcon.appiconset --preview preview.png
+python3 scripts/validate_appiconset.py MyApp/Assets.xcassets/AppIcon.appiconset --alpha error   # 必须「通过」
+python3 scripts/check_localized_names.py MyApp --locales zh-Hans,en,ja,de,ar                    # 各语言图标下的名字
+```
+
+- 源图带透明（例如圆角已裁好）时，第二行加 `--flatten '#FFFFFF'`（换成你的底色）。
+- 想要 macOS 26 起的 Liquid Glass 分层效果，改走第 3 节 Icon Composer，不用上面的 appiconset。
+- 官网分发要 .icns：`python3 scripts/pack_icns.py --from-png icon_1024.png -o AppIcon.icns`（任何系统都能跑），或在 Mac 上用 `scripts/make_icns.sh`。
+- 菜单栏图标：`python3 scripts/make_menubar_template.py menubar_36.png -o MyApp/Assets.xcassets`，源图只能是黑色 + 透明。
+
 ## 1. 先决定交付格式
 
 | 情况 | 建议 |
@@ -143,7 +159,7 @@ macOS 的 appiconset 需要 10 张图：
 ### .icns（官网分发或脚本打包）
 
 - .iconset 文件夹里放同样命名的 10 张 PNG，文件名必须以 icon_ 开头，图片必须是正方形且像素与文件名一致。
-- macOS 上：iconutil -c icns AppIcon.iconset -o AppIcon.icns；反向导出用 iconutil -c iconset AppIcon.icns。
+- macOS 上：`iconutil -c icns AppIcon.iconset -o AppIcon.icns`；反向导出用 `iconutil -c iconset AppIcon.icns`。
 
 ## 5. 菜单栏模板图标
 
@@ -179,13 +195,13 @@ macOS 的 appiconset 需要 10 张图：
 
 ### 7.3 图标旁边显示的名称
 - 访达、程序坞、启动台、菜单栏的应用菜单、关于窗口等位置会在图标旁或附近显示应用名称。名称按语言本地化：
-  - InfoPlist.strings：在每个 <语言>.lproj/InfoPlist.strings 中写 CFBundleDisplayName = "本地化名称";
+  - InfoPlist.strings：在每个 `<语言>.lproj/InfoPlist.strings` 中写 `"CFBundleDisplayName" = "本地化名称";`，例如 `zh-Hans.lproj` 写 `"CFBundleDisplayName" = "随手兜";`，`en.lproj` 写 `"CFBundleDisplayName" = "Tuckivo";`。
   - 或使用 InfoPlist.xcstrings 字符串目录，在 Xcode 中为 CFBundleDisplayName 添加各语言。
 - CFBundleName 是较短的名称，文档写明最多 15 个字符；没有设置 CFBundleDisplayName 时系统可能显示它。长名称在空间有限的地方可能被截断，建议为每种语言准备简短名称。
 - 名称翻译要符合当地习惯，而不是逐字翻译；品牌名可以保留原文，也可以使用当地通行写法，保持各语言一致。
 - 阿拉伯文、希伯来文名称与拉丁字母或数字混排时，显示顺序可能出乎意料，要在对应语言的系统里实际查看。
 - 上架后如果要更换图标，需要提交新版本（App Store Connect 帮助说明）。App Store 产品页上的名称和图标也要保持一致，避免让用户混淆（审核指南 2.3.8）。
-- 用 scripts/check_localized_names.py 批量检查各语言名称是否缺失、为空或过长。
+- 用 `scripts/check_localized_names.py` 批量检查各语言名称是否缺失、为空、过长（显示名按显示宽度、CFBundleName 按 15 个字符），以及翻译状态不是 translated 的条目。
 
 ## 8. 图标相关的上传校验与审核问题
 
