@@ -44,6 +44,21 @@ description: >-
 - 中文隐私政策要点或草稿、上架前检查清单。
 - 针对审核意见、备案缺失 / 不一致、缺少版号、下架通知的回复草稿（由你本人发送）。
 
+## 最快上手 / Quick start（10 分钟自查）
+
+1. **判断要不要备案**：看第 1 节判断表。会联网（服务器、账号、云同步、联网 SDK、AI 接口）→ 先办 APP 备案；完全离线 → 先问 Apple（模板 T3），不要编备案号。
+2. **对名称**：App Store Connect 里 zh-Hans 的名称要和备案登记的 APP 名称一字不差（第 4 节）。
+3. **补 App 合规声明**：General > App Compliance 里两项都要选 Yes/No；**2027-01-31 前**已在中国大陆上架的应用都要完成，否则会被移出中国大陆商店（第 8 节）。
+4. **跑脚本**，把各语言商店资料放进 CSV（格式同 `templates/metadata.sample.csv`）：
+
+```bash
+python3 scripts/check_china_metadata.py my-metadata.csv --primary zh-Hans \
+  --icp-number "鲁ICP备XXXXXXXX号-1A" --filed-name "随手兜" --category productivity
+```
+
+   0 个错误再提交；警告（风险词、繁体字、名称后缀等）逐条人工确认。
+5. **出了状态问题**（ICP Filing Number Missing / Invalid、缺版号、下架通知）：第 10 节查原因，`templates/review-or-takedown-reply.md` 里有可直接改的回复模板。
+
 ---
 
 ## 0. 一张图看流程
@@ -300,7 +315,7 @@ python3 scripts/check_china_metadata.py my-metadata.csv --offline-claim # 声明
   - 风险词（价格词、其他平台名、VPN、境外 AI 品牌、绝对化用语等）；
   - 备案号格式、是否像网站备案号；
   - zh-Hans 名称与 `--filed-name` 是否一致、是否带后缀；
-  - zh-Hans 中疑似繁体字；
+  - zh-Hans 中疑似繁体字（内置约 2500 个只在繁体里出现的常用字，例如把「剪贴板」写成「剪貼板」会被标出）；
   - 是否缺少 zh-Hans；
   - 游戏等类别提醒；
   - 不同语言描述完全相同（可能忘了翻译）；

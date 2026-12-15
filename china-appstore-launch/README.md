@@ -26,6 +26,18 @@
 
 **Outputs**: filing and licence assessment, steps for App Store Connect, metadata check report with fixes, Chinese privacy policy key points or draft, pre-launch checklist, and draft replies to review or takedown notices (sent by the developer).
 
+## 最快上手 / Quick start
+
+1. 会联网就先办 APP 备案；完全离线先问 Apple，不要编备案号。/ Online features → get an APP (ICP) filing first; fully offline → ask Apple, never invent a number.
+2. zh-Hans 名称与备案名称一字不差。/ The zh-Hans app name must match the filed name exactly.
+3. 2027-01-31 前完成 App Compliance（AI 生成内容 + 安全评估）两项声明。/ Complete both App Compliance declarations by 2027-01-31.
+4. 检查各语言资料 / Check your metadata:
+
+```bash
+python3 scripts/check_china_metadata.py my-metadata.csv --primary zh-Hans \
+  --icp-number "鲁ICP备XXXXXXXX号-1A" --filed-name "随手兜" --category productivity
+```
+
 ## 文件 / Files
 
 | 文件 | 说明 / Description |
