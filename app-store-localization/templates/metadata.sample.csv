@@ -1,0 +1,51 @@
+﻿locale,name,subtitle,keywords,promotional_text,description,whats_new,support_url,marketing_url,privacy_policy_url
+zh-Hans,示例架 - 剪贴板工具,复制过的内容，随手找回来,"剪切板,粘贴板,历史记录,复制粘贴,文件中转,截图标注,效率工具,快捷键",新增按应用筛选剪贴历史，找东西更快。,"示例架把你复制过的文字、图片和文件按时间排好，需要时一键找回。
+
+主要功能：
+• 自动记录剪贴历史，支持搜索和置顶
+• 文件架：把文件临时拖进来，稍后拖到别处
+• 截图标注后直接复制
+• 数据只保存在本机
+
+（示例文案，替换成你的应用内容）","• 新增按应用筛选剪贴历史
+• 修复若干问题",https://example.com/support,https://example.com,https://example.com/privacy
+en-US,ShelfPad Clipboard Manager,Get back what you copied,"history,paste,snippets,drag and drop,screenshot,productivity,organizer,utility,notes",New: filter clipboard history by app to find things faster.,"ShelfPad keeps the text, images and files you copied in one tidy timeline, so you can bring any of them back in a click.
+
+Highlights:
+• Clipboard history with search and pinning
+• File shelf: drop files in for a moment, drag them out later
+• Mark up screenshots and copy them right away
+• Everything stays on your Mac
+
+(Sample copy; replace with your app.)","• Filter clipboard history by app
+• Bug fixes",https://example.com/support,https://example.com/en,https://example.com/privacy
+ja,ShelfPad：クリップボードとファイル棚,コピーしたものを、すぐに呼び戻す,"コピペ,貼り付け,履歴管理,ファイル整理,ドラッグ,スクショ,効率化",アプリごとの絞り込みを追加。履歴から探すのがもっと速くなりました。,"ShelfPad は、コピーしたテキスト、画像、ファイルを時系列でまとめて保存し、必要なときにワンクリックで呼び戻せるアプリです。
+
+主な機能：
+• 検索とピン留めに対応したクリップボード履歴
+• ファイル棚：ファイルを一時的に置いて、あとで別の場所へドラッグ
+• スクリーンショットに注釈を付けてそのままコピー
+• データは Mac の中だけに保存
+
+（サンプル文です。ご自身のアプリの内容に置き換えてください）","• アプリごとに履歴を絞り込めるようになりました
+• 不具合を修正しました",https://example.com/support,https://example.com/ja,https://example.com/privacy
+de-DE,ShelfPad: Ablage & Verlauf,Kopiertes wiederfinden,"zwischenablage,einfügen,kopieren,dateien,drag-and-drop,screenshot,produktivität",Neu: Zwischenablage-Verlauf nach App filtern und schneller finden.,"ShelfPad sammelt Texte, Bilder und Dateien, die du kopiert hast, in einer übersichtlichen Zeitleiste. Mit einem Klick holst du alles zurück.
+
+Das kann ShelfPad:
+• Verlauf der Zwischenablage mit Suche und Anheften
+• Dateiablage: Dateien kurz ablegen und später woanders hinziehen
+• Screenshots markieren und direkt kopieren
+• Alle Daten bleiben auf deinem Mac
+
+(Beispieltext – durch die Inhalte deiner App ersetzen.)","• Verlauf der Zwischenablage nach App filtern
+• Fehlerbehebungen",https://example.com/support,https://example.com/de,https://example.com/privacy
+ar-SA,ShelfPad: مدير الحافظة,استعد كل ما نسخته من قبل,"سجل النسخ,لصق,سحب وإفلات,لقطة شاشة,إنتاجية,ملاحظات",جديد: صفِّ سجل الحافظة حسب التطبيق لتجد ما تبحث عنه أسرع.,"يجمع ShelfPad النصوص والصور والملفات التي نسختها في خط زمني مرتب، لتعيد أيًّا منها بنقرة واحدة.
+
+أبرز الميزات:
+• سجل الحافظة مع البحث والتثبيت
+• رف الملفات: ضع الملفات مؤقتًا ثم اسحبها لاحقًا إلى مكان آخر
+• علِّق على لقطات الشاشة وانسخها مباشرة
+• تبقى جميع البيانات على جهاز Mac
+
+(نص تجريبي، استبدله بمحتوى تطبيقك)","• تصفية سجل الحافظة حسب التطبيق
+• إصلاحات للأخطاء",https://example.com/support,https://example.com/ar,https://example.com/privacy
