@@ -22,6 +22,16 @@ App name and key features, raw captures (Retina window captures preferred), targ
 **输出 / Outputs**：截图规划表（顺序、卖点、构图、各语言标题）、按语言分文件夹的成品图、尺寸/格式/透明通道检查结果和上传前清单。
 A screenshot plan (order, benefit, layout, headlines per locale), finished images in per-locale folders, size/format/alpha check results, and an upload checklist.
 
+## 最快上手 / Quick start
+
+```bash
+python3 -m pip install Pillow            # macOS 另需 / also on macOS: brew install fribidi
+python3 scripts/compose_mac_screenshot.py --batch templates/shots.csv --out-dir out/   # 自带示例图，5 种语言 / sample image, 5 locales
+python3 scripts/compose_mac_screenshot.py --check out/*/*.png
+```
+
+换成自己的截图：改 `templates/shots.csv` 的 `input` 和 `headline` 列。/ For your own app, edit the `input` and `headline` columns.
+
 ## 文件 / Files
 
 | 文件 | 说明 / Description |

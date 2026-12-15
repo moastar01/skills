@@ -8,6 +8,10 @@ A personal collection of AI agent skills for tools that support the SKILL.md for
 
 **Every skill supports multilingual work**: outputs such as copy, store metadata, screenshots, release notes and app names next to icons explain how to handle each locale, and the bundled scripts handle multiple locales and non-Latin scripts.
 
+**怎么开始**：打开对应 skill 的 `SKILL.md` 或 `README.md`，开头的「最快上手 / Quick start」（`apple-style-promo-video` 按其第 1 节流程开始）给出最常用的几步和可直接运行的命令；附带脚本都支持 `--help`。
+
+**Getting started**: each skill's `SKILL.md` / `README.md` opens with a "Quick start" section (for `apple-style-promo-video`, start from its section 1 workflow) with the most common steps and runnable commands; every bundled script supports `--help`.
+
 ## 包含的 skill / Included skills
 
 | Skill | 说明 / Description |
