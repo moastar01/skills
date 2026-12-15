@@ -40,6 +40,9 @@ A recommendation, Swift skeletons, templates (Info.plist, entitlements, localize
 | `scripts/check_localizations.py` | 多语言检查（macOS / Linux，Python 3 标准库） |
 | `scripts/localization_test_commands.sh` | 生成按语言启动应用的测试命令（启动仅 macOS） |
 
+最快上手见 SKILL.md 的「最快上手 / Quick start」：新建 SwiftUI 应用 → 换成 `MenuBarExtraApp.swift` → 设 LSUIElement 和沙盒 → 加入 `Localizable.xcstrings` → 跑检查脚本。
+Quick start: see the "Quick start" section in SKILL.md (new SwiftUI app → drop in `MenuBarExtraApp.swift` → set LSUIElement and sandbox → add `Localizable.xcstrings` → run the checker).
+
 两个 Swift 骨架都带 `@main`，同一个 target 里只放其中一个。Swift 模板只在 Linux 上做了语法解析，没有编译，也没有在 macOS 上运行，使用前请在 Xcode 中编译。
 The two Swift skeletons both declare `@main`; put only one in a target. They were syntax-parsed on Linux but not compiled or run on macOS; build them in Xcode before use.
 

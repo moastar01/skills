@@ -33,6 +33,7 @@ struct MenuBarApp: App {
 /// 注意：这里通过窗口标识符里是否含 "Settings" 来找 SwiftUI 的设置窗口，这一点没有在 macOS 上验证过。
 /// 如果找不到，请在调试时打印 NSApp.windows 的 identifier 和 title，换成实际的判断条件；
 /// 更稳妥的做法是像 StatusItemApp.swift 那样用自己创建的 NSWindow 作为设置窗口。
+@MainActor
 final class ReopenDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         sender.activate()

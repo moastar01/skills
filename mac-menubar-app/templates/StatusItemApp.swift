@@ -2,11 +2,14 @@
 //  StatusItemApp.swift — AppKit NSStatusItem 菜单栏应用骨架（AppKit 生命周期写法）
 //  工程设置：删掉 Main storyboard / SwiftUI App 入口；Info.plist 设 LSUIElement = YES；
 //  把本文件和 LaunchAtLogin.swift、FolderBookmark.swift 加入 target。
+//  最低系统：本文件本身可用于 macOS 11+（激活窗口处已做版本判断）；LaunchAtLogin.swift 用到 SMAppService，需要 macOS 13+。
+//  要支持 12 及更早系统，就去掉登录项那一项，或改用旧的登录项方案。
 //
 import AppKit
 import ServiceManagement
 
 @main
+@MainActor   // AppDelegate 是 @MainActor，入口也放在主线程隔离里，Swift 6 严格并发下才能编译
 enum Main {
     static func main() {
         let app = NSApplication.shared
@@ -65,10 +68,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         menu.addItem(.separator())
 
-        let quit = NSMenuItem(title: String(localized: "menu.quit", defaultValue: "Quit"),
-                              action: #selector(quit), keyEquivalent: "q")
-        quit.target = self
-        menu.addItem(quit)
+        // 局部变量和 action 方法用不同的名字，读代码时不会把 #selector 指向的对象看错
+        let quitItem = NSMenuItem(title: String(localized: "menu.quit", defaultValue: "Quit"),
+                                  action: #selector(quitApp), keyEquivalent: "q")
+        quitItem.target = self
+        menu.addItem(quitItem)
     }
 
     @objc func showSettings() {
@@ -81,7 +85,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             window.center()
             settingsWindow = window
         }
-        NSApp.activate()
+        if #available(macOS 14, *) {
+            NSApp.activate()
+        } else {
+            NSApp.activate(ignoringOtherApps: true)
+        }
         settingsWindow?.makeKeyAndOrderFront(nil)
     }
 
@@ -89,7 +97,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         LaunchAtLogin.set(!LaunchAtLogin.isEnabled)
     }
 
-    @objc func quit() {
+    @objc func quitApp() {
         NSApp.terminate(nil)
     }
 

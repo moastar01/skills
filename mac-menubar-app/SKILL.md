@@ -38,6 +38,17 @@ For indie developers building clipboard, file-shelf or utility apps that live in
 - 多语言检查报告（缺失翻译、占位符错误、状态栏文字过宽）和按语言测试的启动命令。
 - 上架前检查清单。
 
+## 最快上手 / Quick start（新建一个纯菜单栏应用）
+
+1. Xcode 新建 macOS App（SwiftUI），最低系统设为 macOS 14。
+2. 用 `templates/MenuBarExtraApp.swift` 替换自动生成的 `<名字>App.swift`，再把 `LaunchAtLogin.swift`、`FolderBookmark.swift` 拖进同一个 target；删掉自动生成的 `ContentView` 窗口场景。
+3. Info.plist 加 `Application is agent (UIElement) = YES`（即 `LSUIElement`，见 `templates/Info-LSUIElement.plist`）；Signing & Capabilities 里打开 App Sandbox，按 `templates/App.entitlements` 只勾用到的权限。
+4. 把 `templates/Localizable.xcstrings` 加进工程（已有 en、zh-Hans、ja、de、ar），编译运行，菜单栏出现图标、左键菜单里有「设置…」和「退出」即成功。
+5. 加语言或改文案后跑 `python3 scripts/check_localizations.py MyApp/Localizable.xcstrings --langs zh-Hans,en,ja,de,ar`，再用 `bash scripts/localization_test_commands.sh "MyApp" zh-Hans en ja de ar` 打印的命令逐个语言打开看一遍。
+6. 提交审核前填好 `templates/review-notes.md`，过一遍第 9 节清单。
+
+要区分左右键、在图标旁显示动态文字，或已有 AppKit 代码时，第 2 步改用 `templates/StatusItemApp.swift`（两个骨架二选一）。
+
 ---
 
 ## 1. 先确定形态
@@ -63,7 +74,7 @@ For indie developers building clipboard, file-shelf or utility apps that live in
 | 显示/隐藏图标 | `isInserted` 绑定 | `isVisible` |
 | 适合 | 新项目、界面以 SwiftUI 为主、只需要标准菜单或面板 | 需要精细控制、兼容旧系统、已有 AppKit 代码、要在状态栏显示动态文字或图标 |
 
-建议：新项目优先 `MenuBarExtra`；需要区分左右键、在图标旁显示动态内容、或要兼容 macOS 12 及更早版本时用 `NSStatusItem`。
+建议：新项目优先 `MenuBarExtra`；需要区分左右键、在图标旁显示动态内容、或要兼容 macOS 12 及更早版本时用 `NSStatusItem`（`templates/StatusItemApp.swift` 本身支持 macOS 11+，但配套的 `LaunchAtLogin.swift` 需要 13+）。
 
 HIG 的建议：点击菜单栏附加项时优先显示**菜单**而不是 popover，除非功能复杂到菜单放不下。所以默认用 `.menu`，内容确实需要控件时才用 `.window`。
 
@@ -255,7 +266,7 @@ Mac App Store 应用必须开启 App Sandbox（`com.apple.security.app-sandbox`�
 | 文件 | 用途 | 运行环境 |
 |---|---|---|
 | `templates/MenuBarExtraApp.swift` | SwiftUI 菜单栏应用骨架 | macOS 14+，Xcode |
-| `templates/StatusItemApp.swift` | AppKit NSStatusItem 骨架 | macOS，Xcode |
+| `templates/StatusItemApp.swift` | AppKit NSStatusItem 骨架 | macOS 11+（配登录项需 13+），Xcode |
 | `templates/LaunchAtLogin.swift` | SMAppService 登录时启动 | macOS 13+ |
 | `templates/FolderBookmark.swift` | security-scoped bookmark 保存/恢复文件夹 | macOS，沙盒 |
 | `templates/Info-LSUIElement.plist` | LSUIElement 片段 | — |
@@ -273,7 +284,7 @@ bash scripts/localization_test_commands.sh "MyApp" zh-Hans en ja de ar
 
 两个骨架都带 @main，同一个 target 里只能放其中一个。
 
-验证情况：两个脚本已在 Linux 上用 zh-Hans、en、ja、de、ar（以及 he、th、hi）测试数据运行；Swift 模板在 Linux 上通过了语法解析，但 Linux 没有 AppKit、SwiftUI、ServiceManagement，也没有 security-scoped bookmark API，因此**没有编译，也没有在 macOS 上运行**，使用前请在 Xcode 中编译。
+验证情况：两个脚本已在 Linux 上用 zh-Hans、en、ja、de、ar（以及 he、th、hi）测试数据运行；Swift 模板在 Linux 上用 swiftc -parse 通过了语法解析（复审时补了 `@MainActor` 入口和 macOS 14 以下的激活写法），但 Linux 没有 AppKit、SwiftUI、ServiceManagement，也没有 security-scoped bookmark API，因此**没有编译，也没有在 macOS 上运行**，使用前请在 Xcode 中编译。
 
 ## 参考来源
 
