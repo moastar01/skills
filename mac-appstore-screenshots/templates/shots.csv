@@ -1,6 +1,6 @@
 locale,input,headline,subtitle,output,size,layout,theme
 zh-Hans,raw/window_alpha.png,三秒找回复制过的内容,文字图片都在手边,01.png,2880x1800,top,light
-en,raw/window_alpha.png,Find anything you copied in seconds,Text and images within reach,01.png,2880x1800,top,light
+en-US,raw/window_alpha.png,Find anything you copied in seconds,Text and images within reach,01.png,2880x1800,top,light
 ja,raw/window_alpha.png,コピーしたものをすぐに見つける,,01.png,2880x1800,top,light
-de,raw/window_alpha.png,Alles Kopierte sofort wiederfinden,,01.png,2880x1800,top,light
-ar,raw/window_alpha.png,اعثر على كل ما نسخته في ثوانٍ,,01.png,2880x1800,top,light
+de-DE,raw/window_alpha.png,Alles Kopierte sofort wiederfinden,,01.png,2880x1800,top,light
+ar-SA,raw/window_alpha.png,اعثر على كل ما نسخته في ثوانٍ,,01.png,2880x1800,top,light

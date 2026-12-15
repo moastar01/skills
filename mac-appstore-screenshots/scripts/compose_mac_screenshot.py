@@ -57,12 +57,20 @@ FONT_CANDIDATES = {
         ("/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc", 2),
         ("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", 2),
         ("/System/Library/Fonts/PingFang.ttc", None),
-        ("/System/Library/Fonts/Hiragino Sans GB.ttc", None),
+        # macOS 13 起 PingFang 移到了 AssetsV2 目录；用户自装的 Noto 在 ~/Library/Fonts
+        ("/System/Library/AssetsV2/com_apple_MobileAsset_Font*/*/AssetData/PingFang.ttc", None),
+        ("~/Library/Fonts/NotoSansSC*.?tf", None),
+        ("/System/Library/Fonts/Hiragino Sans GB.ttc", 1),
+        ("/System/Library/Fonts/STHeiti Medium.ttc", None),
         ("C:/Windows/Fonts/msyhbd.ttc", None),
     ],
     "cjk_tc": [
         ("/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc", 3),
         ("/System/Library/Fonts/PingFang.ttc", None),
+        ("/System/Library/AssetsV2/com_apple_MobileAsset_Font*/*/AssetData/PingFang.ttc", None),
+        ("~/Library/Fonts/NotoSansTC*.?tf", None),
+        ("/System/Library/Fonts/Hiragino Sans GB.ttc", 1),
+        ("C:/Windows/Fonts/msjhbd.ttc", None),
     ],
     "cjk_jp": [
         ("/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc", 0),
@@ -78,7 +86,10 @@ FONT_CANDIDATES = {
         ("/usr/share/fonts/truetype/sand-box/google/Cairo/Cairo-VariableFont_slnt,wght.ttf", None),
         ("/usr/share/fonts/truetype/noto/NotoSansArabic-Bold.ttf", None),
         ("/usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf", None),
+        ("~/Library/Fonts/Rubik*.ttf", None),
         ("/System/Library/Fonts/SFArabic.ttf", None),
+        ("/System/Library/Fonts/Supplemental/GeezaPro.ttc", None),
+        ("/System/Library/Fonts/Supplemental/Arial Unicode.ttf", None),
         ("/Library/Fonts/Arial Unicode.ttf", None),
     ],
     "hebrew": [
@@ -86,6 +97,7 @@ FONT_CANDIDATES = {
         ("/usr/share/fonts/truetype/sand-box/google/Heebo/Heebo-VariableFont_wght.ttf", None),
         ("/usr/share/fonts/truetype/noto/NotoSansHebrew-Bold.ttf", None),
         ("/System/Library/Fonts/ArialHB.ttc", None),
+        ("/System/Library/Fonts/Supplemental/ArialHB.ttc", None),
     ],
     "thai": [
         ("/usr/share/fonts/truetype/sand-box/google/Sarabun/Sarabun-Bold.ttf", None),
@@ -156,6 +168,7 @@ def is_rtl(text: str, locale: str = "") -> bool:
 
 
 def _expand(pattern: str):
+    pattern = os.path.expanduser(pattern)
     if any(c in pattern for c in "*?["):
         return sorted(glob.glob(pattern))
     return [pattern]
@@ -448,8 +461,9 @@ def compose(input_path, headline="", subtitle="", size=DEFAULT_SIZE, layout="top
                 min_size=int(H * 0.03), max_lines=2 if layout != "menubar" else 3)
             if overflow:
                 warnings.append("标题太长，已缩到最小字号仍可能放不下，请缩短文案")
-            if not HAS_RAQM and rtl:
-                warnings.append("Pillow 没有 raqm，阿拉伯文/希伯来文可能显示不正确")
+            if not HAS_RAQM and (rtl or script_of(headline, locale) in ("thai", "devanagari")):
+                warnings.append("Pillow 没有 raqm，阿拉伯/希伯来/泰/印地文可能连写或排序错误。"
+                                "macOS 上运行 brew install fribidi 后再试（--list-fonts 应显示 raqm: True）")
             head_bottom = draw_lines(draw, lines, fnt, kw, W / 2, text_top, lh, tcol, rtl,
                                      right_edge=W - margin_x)
         if subtitle:
@@ -597,6 +611,35 @@ def run_batch(csv_path, out_dir, defaults):
     return failures
 
 
+def make_sample(path: str):
+    """画一张 1600x1000 的假应用窗口（圆角 + 透明阴影边），模拟 Shift-Command-4 空格 截的窗口。"""
+    from PIL import ImageDraw, ImageFilter
+    pad, w, h, r = 60, 1600, 1000, 22
+    img = Image.new("RGBA", (w + pad * 2, h + pad * 2), (0, 0, 0, 0))
+    sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle((pad, pad + 12, pad + w, pad + h + 12), r, fill=(0, 0, 0, 110))
+    img = Image.alpha_composite(img, sh.filter(ImageFilter.GaussianBlur(24)))
+    win = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(win)
+    d.rounded_rectangle((pad, pad, pad + w, pad + h), r, fill=(250, 250, 252, 255))
+    d.rectangle((pad, pad + 52, pad + 330, pad + h - r), fill=(236, 236, 240, 255))
+    for i, c in enumerate([(255, 95, 87), (254, 188, 46), (40, 200, 64)]):
+        d.ellipse((pad + 20 + i * 26, pad + 18, pad + 36 + i * 26, pad + 34), fill=c + (255,))
+    for i in range(7):
+        y = pad + 80 + i * 56
+        d.rounded_rectangle((pad + 20, y, pad + 310, y + 40), 8, fill=(222, 222, 230, 255) if i else (10, 132, 255, 255))
+    for i in range(4):
+        for j in range(3):
+            x, y = pad + 370 + j * 400, pad + 90 + i * 220
+            d.rounded_rectangle((x, y, x + 370, y + 190), 14, fill=(255, 255, 255, 255), outline=(220, 220, 228, 255), width=2)
+            d.rectangle((x + 20, y + 24, x + 250, y + 40), fill=(60, 60, 67, 255))
+            d.rectangle((x + 20, y + 60, x + 330, y + 72), fill=(174, 174, 178, 255))
+    img = Image.alpha_composite(img, win)
+    img = img.resize((img.width * 2, img.height * 2), Image.Resampling.LANCZOS)  # 模拟 Retina 2x
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    img.save(path)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="合成 Mac App Store 截图（Pillow）")
     ap.add_argument("--input", "-i")
@@ -620,7 +663,14 @@ def main(argv=None):
     ap.add_argument("--out-dir", default="out")
     ap.add_argument("--check", nargs="+", help="只检查这些成品图")
     ap.add_argument("--list-fonts", action="store_true")
+    ap.add_argument("--make-sample", metavar="PNG",
+                    help="生成一张带透明阴影边的假窗口截图，用来试跑模板，例如 templates/raw/window_alpha.png")
     a = ap.parse_args(argv)
+
+    if a.make_sample:
+        make_sample(a.make_sample)
+        print(f"已生成示例窗口截图 / sample written: {a.make_sample}")
+        return 0
 
     if a.list_fonts:
         for s in FONT_CANDIDATES:

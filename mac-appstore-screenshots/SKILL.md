@@ -15,8 +15,8 @@ description: >-
 
 ## 使用方法 / How to use
 
-**安装 / Install**：把整个 \`mac-appstore-screenshots/\` 文件夹复制到所用工具的 skills 目录（例如 Cursor、Claude Code、Codex 各自的 skills 文件夹），保持 \`SKILL.md\` 和 \`scripts/\` 在同一文件夹里。
-Copy the whole \`mac-appstore-screenshots/\` folder into your tool's skills directory, keeping \`SKILL.md\` and \`scripts/\` together.
+**安装 / Install**：把整个 `mac-appstore-screenshots/` 文件夹复制到所用工具的 skills 目录（例如 Cursor、Claude Code、Codex 各自的 skills 文件夹），保持 `SKILL.md` 和 `scripts/` 在同一文件夹里。
+Copy the whole `mac-appstore-screenshots/` folder into your tool's skills directory, keeping `SKILL.md` and `scripts/` together.
 
 **触发示例 / Example prompts**
 - 「帮我规划 Tuckivo 的 Mac App Store 截图，一共 5 张，给出每张的标题和构图。」
@@ -27,13 +27,24 @@ Copy the whole \`mac-appstore-screenshots/\` folder into your tool's skills dire
 
 **需要提供的输入 / Inputs**
 - 应用名称、主要功能、目标用户；已有的原始截图（最好是 Retina 下的窗口截图）。
-- 需要的语言列表（用 App Store Connect 的语言，如 zh-Hans、en-US、ja、de-DE、ar）。
+- 需要的语言列表（用 App Store Connect 的语言代码，如 zh-Hans、en-US、ja、de-DE、ar-SA）。
 - 品牌色或想要的风格（浅色 / 深色 / 品牌色）。没有就用默认浅色主题。
 
 **你会得到 / Outputs**
 - 一张截图规划表：顺序、每张的卖点、构图、标题和副标题（每种语言一列）。
-- 成品图：Apple 接受的尺寸、无透明通道，按 \`<语言>/<序号>.png\` 存放。
+- 成品图：Apple 接受的尺寸、无透明通道，按 `<语言>/<序号>.png` 存放。
 - 检查结果：尺寸、格式、透明通道是否合格，加上传前清单。
+
+## 最快上手 / Quick start
+
+```bash
+python3 -m pip install Pillow                      # macOS 上排阿拉伯/希伯来/泰/印地文还要：brew install fribidi
+cd mac-appstore-screenshots
+python3 scripts/compose_mac_screenshot.py --batch templates/shots.csv --out-dir out/   # 用自带示例图试跑 5 种语言
+python3 scripts/compose_mac_screenshot.py --check out/*/*.png                          # 全部 OK 才能上传
+```
+
+换成自己的：按第 3 节在每种语言的真实界面下截窗口图，放进 `raw/<locale>/`；按第 5 节写标题；把 `templates/shots.csv` 复制一份改 `input` 和 `headline` 列，再跑上面两条命令。locale 列建议直接写 App Store Connect 的语言代码（`zh-Hans`、`en-US`、`ja`、`de-DE`、`ar-SA`），输出文件夹就和上传时要选的语言一一对应。
 
 ## 1. Apple 官方规格（Mac）
 
@@ -80,14 +91,14 @@ Copy the whole \`mac-appstore-screenshots/\` folder into your tool's skills dire
 ### 3.2 截取方式
 | 目的 | 做法 |
 |---|---|
-| 只截一个窗口 | Shift-Command-4，再按空格，点窗口；或 \`screencapture -o -l <窗口ID> win.png\` |
-| 整个屏幕（含菜单栏、程序坞） | Shift-Command-3，或 \`screencapture -x full.png\` |
-| 菜单栏应用的弹出面板 | 打开面板后 Shift-Command-3 截整屏，或 \`screencapture -T 3 -x full.png\`（延时 3 秒，留时间打开面板） |
+| 只截一个窗口 | Shift-Command-4，再按空格，点窗口；或 `screencapture -o -l <窗口ID> win.png` |
+| 整个屏幕（含菜单栏、程序坞） | Shift-Command-3，或 `screencapture -x full.png` |
+| 菜单栏应用的弹出面板 | 打开面板后 Shift-Command-3 截整屏，或 `screencapture -T 3 -x full.png`（延时 3 秒，留时间打开面板） |
 | 选一块区域 | Shift-Command-4 拖选 |
 
-\`screencapture\` 常用参数：\`-x\` 不播放声音；\`-o\` 窗口截图不带阴影；\`-l <窗口ID>\` 按窗口 ID 截取；\`-T <秒>\` 延时；\`-R x,y,w,h\` 截取矩形区域。窗口 ID 可以用下面的 Swift 小脚本列出（macOS 专用，需要安装 Xcode 命令行工具；这段脚本没有在 macOS 上运行过，也可以直接用 Shift-Command-4 + 空格手动截窗口）：
+`screencapture` 常用参数：`-x` 不播放声音；`-o` 窗口截图不带阴影；`-l <窗口ID>` 按窗口 ID 截取；`-T <秒>` 延时；`-R x,y,w,h` 截取矩形区域。窗口 ID 可以用下面的 Swift 小脚本列出（macOS 专用，需要安装 Xcode 命令行工具；这段脚本没有在 macOS 上运行过，也可以直接用 Shift-Command-4 + 空格手动截窗口）：
 
-\`\`\`bash
+```bash
 cat > /tmp/winid.swift <<'EOF'
 import CoreGraphics
 let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as! [[String: Any]]
@@ -101,9 +112,9 @@ for w in list {
 EOF
 swift /tmp/winid.swift
 screencapture -o -l <窗口ID> win.png
-\`\`\`
+```
 
-建议窗口截图加 \`-o\` 去掉系统阴影，合成时由脚本统一加阴影，效果更一致。
+建议窗口截图加 `-o` 去掉系统阴影，合成时由脚本统一加阴影，效果更一致。
 
 ### 3.3 Retina 与清晰度
 - 在 Retina 屏幕上截图，得到的是 2 倍像素。把窗口调大一些再截，合成时只缩小不放大，文字才清楚。
@@ -117,10 +128,10 @@ screencapture -o -l <窗口ID> win.png
 ### 3.5 各语言的界面
 每种语言最好用**该语言的真实界面**截图，不要只换标题、界面仍是中文。让已打包的应用临时用某种语言启动（只影响这一次，不改系统设置）：
 
-\`\`\`bash
+```bash
 open -n -a "应用名" --args -AppleLanguages '(ja)'
 open -n -a "应用名" --args -AppleLanguages '(ar)'
-\`\`\`
+```
 
 这个方法在 macOS 27.2.1 上验证过可以切换已打包应用的界面语言（此前在准备 apple-style-promo-video skill 时实测）。截完退出应用即可。阿拉伯文、希伯来文界面会整体镜像，截图前检查布局有没有错位。
 
@@ -128,10 +139,10 @@ open -n -a "应用名" --args -AppleLanguages '(ar)'
 
 | 构图 | 适合 | 做法 | 脚本参数 |
 |---|---|---|---|
-| 标题在上 + 窗口居中 | 大多数功能截图，最通用 | 渐变背景，窗口加圆角和阴影 | \`--layout top\` |
-| 窗口在上 + 标题在下 | 想让窗口更大、或标题较长时 | 同上，文字放底部 | \`--layout bottom\` |
-| 整屏铺满 | 需要展示桌面、程序坞、多窗口协作的场景 | 整屏截图等比铺满并居中裁切 | \`--layout bleed\` |
-| 菜单栏应用 | 菜单栏图标 + 弹出面板 | 取整屏顶部一条，贴顶，底边渐隐，下方放标题 | \`--layout menubar\` |
+| 标题在上 + 窗口居中 | 大多数功能截图，最通用 | 渐变背景，窗口加圆角和阴影 | `--layout top` |
+| 窗口在上 + 标题在下 | 想让窗口更大、或标题较长时 | 同上，文字放底部 | `--layout bottom` |
+| 整屏铺满 | 需要展示桌面、程序坞、多窗口协作的场景 | 整屏截图等比铺满并居中裁切 | `--layout bleed` |
+| 菜单栏应用 | 菜单栏图标 + 弹出面板 | 取整屏顶部一条，贴顶，底边渐隐，下方放标题 | `--layout menubar` |
 
 要点：
 - **窗口要够大**：脚本默认窗口最大宽度为画面的 84%，商店页面里的缩略图也要能看清界面；界面字太小时，考虑放大局部或减少窗口里的无关区域。
@@ -168,65 +179,67 @@ open -n -a "应用名" --args -AppleLanguages '(ar)'
 - Apple 建议为应用提供的每种语言本地化截图。App Store 元数据支持的语言见「App Store localizations」页面（包括简体中文、繁体中文、日文、阿拉伯文、希伯来文、泰文、印地文等）。
 - 新加一种语言时，截图默认沿用主要语言的截图。所以上传后要逐个语言检查，确认没有漏换。
 - **改写而不是直译**：按当地用户的说法重写卖点，保留意思，不强求字数一致。
-- **长度会变**：德语、俄语等译文常常比英文长；脚本会自动换行（最多 2 行）并缩小字号，但仍然建议人工看一眼是否太小。手动换行可在文案里写 \`\n\`。
+- **长度会变**：德语、俄语等译文常常比英文长；脚本会自动换行（最多 2 行）并缩小字号，但仍然建议人工看一眼是否太小。手动换行可在文案里写 `\n`。
 - **字体**：中文用 Noto Sans CJK SC（繁体用 TC），日文用 JP 字形，韩文用 KR 字形；阿拉伯文、希伯来文用同时含拉丁字母的字体（脚本默认 Rubik），否则「PDF」这类英文会变成方框；泰文用 Sarabun；印地文用 Mukta。脚本发现字体缺字时会提示。
-- **阿拉伯文、希伯来文**：需要 Pillow 带 raqm 才能正确连写和排序（Linux 上的 Pillow 通常自带，可用 \`--list-fonts\` 查看 \`raqm\` 是否为 True）。标题保持居中。
-- **泰文、印地文**：上下有叠加符号，行距不要压得太紧；泰文没有空格分词，长句可能不会自动换行，必要时手动加 \`\n\`。
+- **阿拉伯文、希伯来文**：需要 Pillow 的 raqm 才能正确连写和排序（泰文、印地文的上下标符号也靠它）。pip 装的 Pillow 自带 raqm，但要系统里有 FriBiDi 才能启用：Linux 上一般已有；macOS 上运行 `brew install fribidi`。用 `--list-fonts` 确认 `raqm: True`，否则脚本会给出警告。标题保持居中。
+- **泰文、印地文**：上下有叠加符号，行距不要压得太紧；泰文没有空格分词，长句可能不会自动换行，必要时手动加 `\n`。
 - 每种语言用对应语言的界面截图（见 3.5），文件按语言分文件夹。
 - 日期、数字、单位按当地习惯写；截图里的演示数据也尽量换成当地常见的名字和格式。
 
 ## 7. 用脚本合成
 
-脚本：\`scripts/compose_mac_screenshot.py\`，依赖 Python 3.9+ 和 Pillow（\`python3 -m pip install Pillow\`）。已在 Linux 上实测；macOS 上用法相同，但没有实测。
+脚本：`scripts/compose_mac_screenshot.py`，依赖 Python 3.9+ 和 Pillow（`python3 -m pip install Pillow`）。已在 Linux 上实测；macOS 上用法相同，但没有实测。
 
 单张：
 
-\`\`\`bash
+```bash
 python3 scripts/compose_mac_screenshot.py \
   --input raw/window.png --locale zh-Hans \
   --headline "三秒找回复制过的内容" --subtitle "文字、图片、文件都在手边" \
   --size 2880x1800 --layout top --theme light \
   --out out/zh-Hans/01.png
-\`\`\`
+```
 
 批量（CSV，UTF-8）：
 
-\`\`\`bash
+```bash
 python3 scripts/compose_mac_screenshot.py --batch shots.csv --out-dir out/
-\`\`\`
+```
 
 CSV 模板：
 
-\`\`\`csv
+```csv
 locale,input,headline,subtitle,output,size,layout,theme
 zh-Hans,raw/zh-Hans/01.png,三秒找回复制过的内容,文字图片都在手边,01.png,2880x1800,top,light
-en,raw/en/01.png,Find anything you copied in seconds,Text and images within reach,01.png,2880x1800,top,light
+en-US,raw/en-US/01.png,Find anything you copied in seconds,Text and images within reach,01.png,2880x1800,top,light
 ja,raw/ja/01.png,コピーしたものをすぐに見つける,,01.png,2880x1800,top,light
-de,raw/de/01.png,Alles Kopierte sofort wiederfinden,,01.png,2880x1800,top,light
-ar,raw/ar/01.png,اعثر على كل ما نسخته في ثوانٍ,,01.png,2880x1800,top,light
-\`\`\`
+de-DE,raw/de-DE/01.png,Alles Kopierte sofort wiederfinden,,01.png,2880x1800,top,light
+ar-SA,raw/ar-SA/01.png,اعثر على كل ما نسخته في ثوانٍ,,01.png,2880x1800,top,light
+```
 
-- 必填列：\`locale\`、\`input\`、\`headline\`。可选列：\`subtitle\`、\`output\`、\`size\`、\`layout\`、\`theme\`、\`bg\`、\`bg2\`、\`text_color\`、\`sub_color\`、\`font\`、\`crop\`、\`window_width\`、\`radius\`、\`shadow\`、\`trim_alpha\`、\`band\`。
-- \`input\` 相对路径先按 CSV 所在文件夹找，找不到再按当前文件夹找。
-- 输出到 \`<out-dir>/<locale>/<output>\`；没写 \`output\` 时按该语言的顺序自动命名 \`01-原文件名.png\`。
+- 必填列：`locale`、`input`、`headline`。可选列：`subtitle`、`output`、`size`、`layout`、`theme`、`bg`、`bg2`、`text_color`、`sub_color`、`font`、`crop`、`window_width`、`radius`、`shadow`、`trim_alpha`、`band`。
+- `input` 相对路径先按 CSV 所在文件夹找，找不到再按当前文件夹找。
+- 输出到 `<out-dir>/<locale>/<output>`；没写 `output` 时按该语言的顺序自动命名 `01-原文件名.png`。
 - 文案里有逗号时用英文双引号包起来。
-- 带透明阴影边的窗口截图会自动裁掉透明边（\`--no-trim-alpha\` 可关闭）；不透明的区域截图会自动加圆角。
-- \`crop\` 格式 \`left,top,right,bottom\`，用于从整屏截图里裁出窗口。
+- 带透明阴影边的窗口截图会自动裁掉透明边（`--no-trim-alpha` 可关闭）；不透明的区域截图会自动加圆角。
+- `crop` 格式 `left,top,right,bottom`，用于从整屏截图里裁出窗口。
 - 输出为 RGB PNG；输出文件名以 .jpg 结尾时保存为 JPEG。每张生成后自动检查尺寸、格式和透明通道。
+
+没有截图、想先试效果时，`--make-sample raw/window_alpha.png` 会画一张带透明阴影边的假窗口图（仓库里已附一张：`templates/raw/window_alpha.png`）。
 
 检查已有成品：
 
-\`\`\`bash
+```bash
 python3 scripts/compose_mac_screenshot.py --check out/*/*.png
 python3 scripts/compose_mac_screenshot.py --list-fonts
-\`\`\`
+```
 
-在 Mac 上也可以用自带的 \`sips\` 看尺寸（macOS 专用）：\`sips -g pixelWidth -g pixelHeight out/zh-Hans/01.png\`。
+在 Mac 上也可以用自带的 `sips` 看尺寸（macOS 专用）：`sips -g pixelWidth -g pixelHeight out/zh-Hans/01.png`。
 
 ## 8. 上传前检查清单
 
 - [ ] 每张都是 1280×800、1440×900、2560×1600 或 2880×1800 之一（推荐 2880×1800），同一组尺寸一致。
-- [ ] PNG 或 JPEG，没有透明通道（\`--check\` 全部 OK）。
+- [ ] PNG 或 JPEG，没有透明通道（`--check` 全部 OK）。
 - [ ] 至少 1 张，最多 10 张。
 - [ ] 超过一半的截图展示应用正在使用。
 - [ ] 第 1 张讲清核心价值；前 3 张单独拿出来看也能明白产品是做什么的。
@@ -243,9 +256,10 @@ python3 scripts/compose_mac_screenshot.py --list-fonts
 
 - **上传被拒，提示尺寸不对**：多半是直接上传了窗口截图（带透明边，尺寸不是 16:10）。先用脚本合成。
 - **窗口看起来糊**：原图太小被放大。用 Retina 截图，或把窗口调大后重截。
-- **标题被截断或太小**：缩短文案，或改用 \`bottom\` 版式。
-- **阿拉伯文显示为分散的字母或顺序反了**：Pillow 没有 raqm。改装带 raqm 的 Pillow，或换一台机器渲染。
-- **菜单栏版式底边切在奇怪的位置**：用 \`band\` 调整顶部截图条高度（占画面比例，默认 0.44），或先用 \`crop\` 裁掉下方无关内容。
+- **标题被截断或太小**：缩短文案，或改用 `bottom` 版式。
+- **阿拉伯文显示为分散的字母或顺序反了**：raqm 没启用。macOS 上 `brew install fribidi` 后重跑，`--list-fonts` 应显示 `raqm: True`。
+- **中文、繁体显示成方框**：macOS 13 起苹方（PingFang）不在 /System/Library/Fonts 里，脚本会依次找 AssetsV2 里的苹方、~/Library/Fonts 里的 Noto、冬青黑体（Hiragino Sans GB）；都找不到时用 `--font` 指定字体文件。
+- **菜单栏版式底边切在奇怪的位置**：用 `band` 调整顶部截图条高度（占画面比例，默认 0.44），或先用 `crop` 裁掉下方无关内容。
 
 ## 参考来源
 
