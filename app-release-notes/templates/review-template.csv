@@ -1,0 +1,2 @@
+hash,group,type,scope,source,zh-Hans,en,ja,de,ar
+2929024,feat,feat,shelf,add batch export for shelf items,文件架支持一次导出多个项目,Export several shelf items at once,シェルフの項目をまとめて書き出せるようになりました,Mehrere Einträge im Ablagebereich lassen sich jetzt auf einmal exportieren,يمكنك الآن تصدير عدة عناصر من الرف دفعة واحدة
