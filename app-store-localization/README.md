@@ -23,6 +23,12 @@
 **输出 / Outputs**：语言选择建议、应用内翻译方案、各语言商店元数据（附字符数 / 字节数）、校验报告、分语言截图与预览视频清单、QA 清单。
 **Outputs**: language recommendations, in-app translation plan, per-locale store metadata with character/byte counts, a validation report, localized screenshot and preview checklists, and a QA checklist.
 
+## 最快上手 / Quick start
+
+1. 复制 `templates/metadata.template.csv`，填源语言那一行；locale 用 App Store Connect 短代码（`en-US`、`zh-Hant`、`de-DE`、`ar-SA`…）。/ Copy the template and fill your source-language row; use ASC shortcodes for locales.
+2. 让 agent 逐语言改写其余各行（关键词按当地搜索习惯重写）。/ Have the agent transcreate the other rows (rethink keywords per locale).
+3. `python3 scripts/check_metadata.py my-metadata.csv --primary zh-Hans`，到 0 错误后粘贴进 App Store Connect。/ Validate until 0 errors, then paste into App Store Connect.
+
 ## 文件 / Files
 
 | 文件 | 说明 / Description |

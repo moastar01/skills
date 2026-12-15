@@ -269,7 +269,7 @@ def check_row(row, rep, opts, primary_row):
             rep.add("WARN", loc, "keywords", "有空的关键词（连续逗号或开头/结尾是逗号）")
         terms = [t for t in terms if t]
         uniq_terms = list(dict.fromkeys(t.casefold() for t in terms))
-        for t in terms:
+        for t in dict.fromkeys(terms):
             if graphemes(t) < KEYWORD_MIN_CHARS:
                 rep.add("ERROR", loc, "keywords", f"关键词「{t}」只有 {graphemes(t)} 个字符，每个关键词要多于两个字符")
         lower = [t.casefold() for t in terms]

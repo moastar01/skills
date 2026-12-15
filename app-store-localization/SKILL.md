@@ -38,6 +38,20 @@ description: >-
 - 校验脚本的结果：哪些语言超限、哪些关键词重复或过短。
 - 分语言截图和预览视频的制作清单，以及上线前 QA 清单。
 
+## 最快上手 / Quick start
+
+最常见的用法是「给已有应用补几种语言的商店页」，三步：
+
+1. 复制 `templates/metadata.template.csv`，第一行填源语言（如 zh-Hans）的现有文案，其余行留空；locale 列只能写第 2.1 节的短代码（`en-US` 而不是 `en`，`zh-Hant` 而不是 `zh-TW`）。
+2. 让 agent 按第 4.3 节和第 5 节逐语言改写名称、副标题、关键词和描述（关键词每种语言重新想，不逐个翻译）。
+3. 校验到 0 错误再粘贴进 App Store Connect：
+
+```bash
+python3 scripts/check_metadata.py my-metadata.csv --primary zh-Hans
+```
+
+只做应用内字符串时，直接看第 3 节；上线前过一遍第 9 节清单。
+
 ---
 
 ## 0. 全流程总览
