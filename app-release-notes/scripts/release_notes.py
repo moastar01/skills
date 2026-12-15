@@ -82,6 +82,50 @@ def read_commits(repo, start, end):
     return commits
 
 
+PR_SUFFIX_RE = re.compile(r"\s*\(#\d+\)\s*$")
+TRAILER_RE = re.compile(
+    r"^(?P<key>User-Note(?:-[A-Za-z0-9-]+)?|Release-Notes?)\s*[:：]\s*(?P<val>.*)$", re.I)
+LOCALE_ALIASES = {
+    "zh": "zh-Hans", "zh-cn": "zh-Hans", "zh-sg": "zh-Hans", "zh-hans": "zh-Hans",
+    "zh-tw": "zh-Hant", "zh-hk": "zh-Hant", "zh-mo": "zh-Hant", "zh-hant": "zh-Hant",
+}
+
+
+def parse_trailers(body):
+    """读取提交正文里的 User-Note / User-Note-<locale> / Release-Notes: skip。"""
+    notes, generic, skip = {}, None, False
+    for line in body.splitlines():
+        m = TRAILER_RE.match(line.strip())
+        if not m:
+            continue
+        key, val = m.group("key").lower(), m.group("val").strip()
+        if key in ("release-note", "release-notes"):
+            skip = skip or val.lower() in ("skip", "none", "hide", "no")
+        elif key == "user-note":
+            generic = val or generic
+        elif val:
+            notes[key[len("user-note-"):].replace("_", "-")] = val
+    return notes, generic, skip
+
+
+def trailer_for(c, loc):
+    notes = c.get("trailer_notes") or {}
+    low = loc.lower().replace("_", "-")
+    cands = [low]
+    canon = LOCALE_ALIASES.get(low) or LOCALE_ALIASES.get(low.split("-")[0])
+    if canon:
+        cands.append(canon.lower())
+    cands += [a for a, k in LOCALE_ALIASES.items() if canon and k == canon]
+    if "-" not in low:
+        cands += [k for k in notes if k.split("-")[0] == low]
+    elif low.split("-")[0] not in ("zh",):
+        cands.append(low.split("-")[0])
+    for k in cands:
+        if notes.get(k):
+            return notes[k]
+    return c.get("trailer_generic")
+
+
 def classify(c, keep_types, drop_types):
     """返回 (group 或 None, 说明)。None 表示丢弃。"""
     rv = re.match(r'^Revert\s+"(?P<orig>.+)"\s*$', c["subject"])
@@ -168,7 +212,14 @@ def x_weight(text):
 
 
 def headings_for(loc, cfg):
-    base = dict(HEADINGS.get(loc) or HEADINGS.get(loc.split("-")[0]) or HEADINGS["en"])
+    low = loc.lower().replace("_", "-")
+    canon = LOCALE_ALIASES.get(low) or (LOCALE_ALIASES.get(low.split("-")[0]) if low.startswith("zh") else None)
+    if canon:
+        base = dict(HEADINGS[canon])
+    else:
+        base = dict(HEADINGS.get(loc) or HEADINGS.get(loc.split("-")[0])
+                    or next((v for k, v in HEADINGS.items() if k.lower() == low.split("-")[0]), None)
+                    or HEADINGS["en"])
     base.update((cfg.get("headings") or {}).get(loc, {}))
     return base
 
@@ -260,6 +311,11 @@ def main(argv=None):
     table = load_translations(a.translations)
     items, dropped, unknown_types = [], [], []
     for c in commits:
+        notes, generic, skip = parse_trailers(c["body"])
+        c.update(trailer_notes=notes, trailer_generic=generic)
+        if skip:
+            dropped.append((c["short"], c["subject"], "Release-Notes: skip"))
+            continue
         if c["short"] in exclude or c["hash"] in exclude:
             dropped.append((c["short"], c["subject"], "exclude_hashes"))
             continue
@@ -269,8 +325,15 @@ def main(argv=None):
             continue
         if why == "非约定式提交":
             unknown_types.append((c["short"], c["subject"]))
-        desc = c.get("desc") or c["subject"]
-        tr = lookup(table, c)
+        desc = PR_SUFFIX_RE.sub("", c.get("desc") or c["subject"])
+        tr = dict(lookup(table, c))
+        from_trailer = {}
+        for loc in locales:
+            if not tr.get(loc):
+                v = trailer_for(c, loc)
+                if v:
+                    tr[loc] = v
+                    from_trailer[loc] = True
         text, missing = {}, []
         for loc in locales:
             if tr.get(loc):
@@ -315,7 +378,8 @@ def main(argv=None):
         # X 帖草稿：标题 + 前 3 条 + 链接
         h = headings_for(loc, cfg)
         rtl = loc.split("-")[0] in RTL
-        top = sorted(items, key=lambda it: GROUPS.index(it["group"]))[:3]
+        x_order = ["feat", "perf", "breaking", "fix", "other"]
+        top = sorted(items, key=lambda it: x_order.index(it["group"]))[:3]
         name = (json.load(open(a.app_names, encoding="utf-8")).get(loc) if a.app_names else None) or a.app_name
         post_lines = [f"{name} {version} {h['title']}".strip()] + [bullet(it["text"][loc], rtl) for it in top]
         if a.url:
@@ -341,14 +405,17 @@ def main(argv=None):
     # Sparkle appcast 片段（签名和下载地址需要自己用 sign_update / generate_appcast 补）
     if a.notes_base_url or a.build:
         base = a.notes_base_url.rstrip("/")
-        lines = ["<item>", f"  <title>{xml_escape((a.app_name + ' ' + version).strip())}</title>"]
+        lines = ['<item xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">', f"  <title>{xml_escape((a.app_name + ' ' + version).strip())}</title>"]
         if a.build:
             lines += [f"  <sparkle:version>{xml_escape(a.build)}</sparkle:version>",
                       f"  <sparkle:shortVersionString>{xml_escape(version)}</sparkle:shortVersionString>"]
         else:
             lines.append(f"  <sparkle:version>{xml_escape(version)}</sparkle:version>")
-        for loc in locales:
-            lines.append(f'  <sparkle:releaseNotesLink xml:lang="{loc}">{xml_escape(base)}/{loc}/release-notes.html</sparkle:releaseNotesLink>')
+        if base:
+            for loc in locales:
+                lines.append(f'  <sparkle:releaseNotesLink xml:lang="{loc}">{xml_escape(base)}/{loc}/release-notes.html</sparkle:releaseNotesLink>')
+        else:
+            lines.append("  <!-- 没有提供 notes-base-url 参数：请补上各语言的 sparkle:releaseNotesLink，或把说明内嵌到 <description> -->")
         lines.append("  <!-- enclosure：url、length、sparkle:edSignature 用 sign_update 生成后填入 -->")
         lines.append("</item>")
         open(os.path.join(a.out, "sparkle-item.xml"), "w", encoding="utf-8").write("\n".join(lines) + "\n")

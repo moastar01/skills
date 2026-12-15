@@ -73,6 +73,21 @@ Conventional Commits 的格式是 `<type>[可选 scope]: <描述>`，`feat` 表�
 
 可以用 `--config` 调整：`keep_types` 让某类噪音也保留（例如用户可见的 `refactor`），`drop_types` 丢弃更多类型，`exclude_hashes` 去掉个别提交。
 
+**在提交里直接写用户可见的句子（推荐）**：在提交正文末尾加 trailer，脚本会直接采用，省掉一轮补译文：
+
+```text
+feat(export): add batch PDF export
+
+User-Note-zh-Hans: 新增批量导出：一次选中多个文件，一键导出为 PDF
+User-Note-en: Batch export: select several files and export them to PDF in one go
+User-Note-ja: 複数のファイルをまとめて PDF に書き出せるようになりました
+```
+
+- `User-Note-<locale>:` 指定某种语言的句子；`User-Note:` 是所有语言共用的兜底句子。
+- `Release-Notes: skip` 表示这条提交不写进发布说明，适合用户看不到的内部修复。
+- `--translations` 表里填了内容时，以表里的为准；表里留空的格子才会用 trailer。
+- 描述末尾的 PR 编号（如 `(#42)`）会被自动去掉。
+
 **改写规则（脚本只出草稿，这一步必须人工或由 agent 完成）**
 - 写用户能感知的变化，不写实现：「把存储层拆成两个模块」→ 不写；「资料库很大时，面板打开得更快」→ 写。
 - 一条只说一件事，先说结果再说条件。
@@ -82,12 +97,18 @@ Conventional Commits 的格式是 `<type>[可选 scope]: <描述>`，`feat` 表�
 - 多条相似修复合并成一条「修复了若干界面显示问题」，但审核规则要求较重要的变化必须列出（见第 4 节）。
 - 不夸大、不写「史上最强」之类无法验证的说法。
 
+**中英文写法差异**
+- 中文：常用「新增 / 优化 / 修复」开头的短句，一条一行，不用句号结尾也可以；避免「我们很高兴地宣布」这类套话；中英混排时英文、数字两侧留一个空格（如「导出为 PDF」）。
+- 英文：用动词开头的祈使或陈述句，句子式大小写（Sentence case），如 “Export several files to PDF at once”、“Fixed a crash when dragging files from Finder”；不用提交信息里的小写动词原样照搬。
+- 两种语言内容要一致：同一版本各语言列出的变化应当相同，只是表达方式不同。
+
 ## 4. App Store「此版本的新增内容」（What's New）
 
 - App Store Connect 帮助页写明：What's New in this Version 用来描述这个版本的变化，例如新功能、界面改进或问题修复，**最多 4000 字符**，首个版本没有这个字段，之后的版本必填，并且**可以本地化**。
 - Apple 对描述字段的要求是纯文本、按需换行、不支持 HTML；What's New 的说明里没有单独写格式，稳妥做法是同样按纯文本准备，不用 Markdown 的 `#`、`**`、链接语法。脚本输出的 `whats-new.txt` 用分组标题加「•」列表，不含 Markdown 标记。
 - App Review 指南 2.3.12：应用必须在「What's New」里清楚描述新功能和产品变化；简单的问题修复、安全更新和性能改进可以用笼统描述，但更重要的变化必须写出来。
 - 字数按字符计，不是字节。中文、日文一个字算一个字符，但 UTF-8 下占 3 字节，所以脚本同时给出字符数和字节数，判断是否超长以字符数为准。
+- 已上架的版本，What's New 不能脱离新版本单独修改：属性表里它标为可本地化，但没有标为「可随时编辑」，改动要随下一次版本提交。想在不发版的情况下告诉用户近况，可以用「Promotional Text」（最多 170 字符，不需要提交新版本）。
 - 每种语言单独填写；每个已本地化的语言都填上对应语言的 What's New，不要让某个语言显示另一种语言的更新说明。
 - 导出：每种语言的 `appstoreconnect.json` 和 `appstoreconnect.csv`，以及汇总的 `appstoreconnect-all.csv`（列：`locale,version,whatsNew`），方便逐个语言粘贴或交给自动化工具。
 
@@ -230,7 +251,7 @@ notes/
     x-post-draft.txt
 ```
 
-已验证（Linux，临时 git 仓库）：12 个提交中正确丢弃 chore、ci、test、docs、refactor 和合并提交；`feat!` 归入重要变更；中文类型 `修复：` 能识别；`Revert "..."` 归入其他更新；zh-Hans、en、ja、de、ar 五种语言都生成了文件；CSV 和 JSON 译文表都能读取；超过 4000 字符时标记「超长」并在 `--strict` 下退出码为 1；Sparkle 片段能被 XML 解析器解析。
+已验证（Linux，临时 git 仓库，17 条提交，含合并提交和 trailer）：正确丢弃 chore、ci、test、docs、refactor、合并提交，以及带 `Release-Notes: skip` 的提交；`feat!` 归入重要变更；描述末尾的 `(#42)` 被去掉；提交正文里的 `User-Note-zh-Hans/en/ja/de/ar/zh-Hant` 被直接采用，并预填进 `review.csv`；zh-Hans、en、ja、de、ar 以及 zh-CN、zh-TW、th、hi、ko、fr 都生成了本地化标题的文件；把填好的 `review.csv` 作为 `--translations` 重新运行后，补上的译文出现在各语言输出里；把上限临时调到 300 时标记「超长」，并在 `--strict` 下以 1 退出；给错标签时 git 报错并以非 0 退出；Sparkle 片段（带和不带 `--notes-base-url`）都能被 XML 解析器解析。
 
 ## 9. 发布前检查清单
 
