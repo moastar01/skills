@@ -166,7 +166,7 @@ macOS 的 appiconset 需要 10 张图：
 - 菜单栏附加项（menu bar extra）的图标建议用符号或简洁的界面图标。界面图标和 SF Symbols 都用**黑色和透明**定义形状，系统会给黑色部分着色，使它在深色、浅色菜单栏以及被选中时都正常显示。
 - AppKit：模板图只能由黑色和透明组成，可以用 alpha 调整黑色部分的不透明度。代码里设置 image.isTemplate = true，或在资源目录 Attributes 中把 Render As 设为 Template Image。
 - 资源目录写法：imageset 的 properties 中设置 "template-rendering-intent": "template"。如果没有这个字段，文件名以 Template 结尾的图片也会被当作模板。
-- 尺寸：系统菜单栏（状态栏）厚度为 22 点。Apple 没有在当前文档中规定菜单栏图标的固定尺寸，常用做法是 1x 高 16–18 点（@2x 为 32–36 px），四周留少量空隙。make_menubar_template.py 默认按 18 点处理，可用 --height 修改。
+- 尺寸：HIG 写明菜单栏高度为 24 pt（运行时可用 `NSStatusBar.system.thickness` 读取实际值）。Apple 没有在当前文档中规定菜单栏图标的固定尺寸，常用做法是 1x 高 16–18 点（@2x 为 32–36 px），四周留少量空隙。make_menubar_template.py 默认按 18 点处理，可用 --height 修改。
 - 优先考虑 SF Symbols：矢量、自动适配深浅色，并且有多种语言和文字系统的本地化变体。
 - SwiftUI 的 MenuBarExtra 可以直接用 systemImage；用自定义图片时用 MenuBarExtra(_:image:content:)，标题会作为辅助功能标签。只在菜单栏显示的应用通常设置 LSUIElement = true。
 - 矢量自定义界面图标用 PDF 或 SVG，系统会自动适配高分辨率。
