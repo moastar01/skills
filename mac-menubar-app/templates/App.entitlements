@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Mac App Store 必须开启 App Sandbox -->
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+	<!-- 读写用户通过打开/存储面板或拖放选择的文件；只读就改成 ...read-only -->
+	<key>com.apple.security.files.user-selected.read-write</key>
+	<true/>
+	<!-- 用 security-scoped bookmark 在下次启动后继续访问用户选过的文件/文件夹 -->
+	<key>com.apple.security.files.bookmarks.app-scope</key>
+	<true/>
+	<!-- 只有需要联网时才加 -->
+	<!--
+	<key>com.apple.security.network.client</key>
+	<true/>
+	-->
+</dict>
+</plist>
