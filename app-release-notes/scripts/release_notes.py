@@ -278,6 +278,29 @@ def render_html(loc, version, items, cfg):
     return "\n".join(out) + "\n"
 
 
+def detect_source_locale(desc, default, locales):
+    """提交描述里有假名就当日文、有汉字就当中文，其余用 --source-locale。
+    这样中英文混写提交的仓库不会把中文描述塞进 en 列。"""
+    if re.search(r"[\u3040-\u30ff]", desc):
+        cands = [l for l in locales if l.split("-")[0] == "ja"]
+        if cands:
+            return cands[0]
+    if re.search(r"[\u4e00-\u9fff]", desc):
+        pref = ["zh-Hans", "zh-CN", "zh", "zh-Hant", "zh-TW", "zh-HK"]
+        for p in pref:
+            if p in locales:
+                return p
+        cands = [l for l in locales if l.startswith("zh")]
+        if cands:
+            return cands[0]
+    return default
+
+
+def fail(msg):
+    print(f"错误 / error: {msg}", file=sys.stderr)
+    sys.exit(2)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="从 git 历史生成多语言发布说明（草稿 + 检查）")
     ap.add_argument("--repo", default=".")
@@ -298,7 +321,14 @@ def main(argv=None):
     ap.add_argument("--strict", action="store_true", help="有超长或缺失译文时以非 0 退出")
     a = ap.parse_args(argv)
 
-    cfg = json.load(open(a.config, encoding="utf-8")) if a.config else {}
+    for label, path in (("--config", a.config), ("--translations", a.translations), ("--app-names", a.app_names)):
+        if path and not os.path.isfile(path):
+            fail(f"{label} 文件不存在 / file not found: {path}")
+    try:
+        cfg = json.load(open(a.config, encoding="utf-8")) if a.config else {}
+        app_names = json.load(open(a.app_names, encoding="utf-8")) if a.app_names else {}
+    except json.JSONDecodeError as e:
+        fail(f"JSON 格式错误 / invalid JSON: {e}")
     locales = [x.strip() for x in a.locales.split(",") if x.strip()]
     if a.source_locale not in locales:
         locales.append(a.source_locale)
@@ -334,11 +364,12 @@ def main(argv=None):
                 if v:
                     tr[loc] = v
                     from_trailer[loc] = True
+        src = detect_source_locale(desc, a.source_locale, locales)
         text, missing = {}, []
         for loc in locales:
             if tr.get(loc):
                 text[loc] = tr[loc]
-            elif loc == a.source_locale:
+            elif loc == src:
                 text[loc] = desc
             else:
                 text[loc] = f"[TODO {loc}] {desc}"
@@ -346,6 +377,11 @@ def main(argv=None):
         items.append({"hash": c["short"], "group": g, "type": why, "source": desc,
                       "scope": c.get("scope", ""), "text": text, "missing": missing})
 
+    if not items:
+        print("警告 / warning: 这个范围内没有可写进发布说明的提交（检查 --from/--to 是否写反，或提交是否都是 chore/ci 等）",
+              file=sys.stderr)
+        if a.strict:
+            sys.exit(1)
     os.makedirs(a.out, exist_ok=True)
     report = {"range": f"{a.start or '(root)'}..{a.end}", "version": version, "locales": locales,
               "kept": len(items), "dropped": [{"hash": h, "subject": s, "reason": r} for h, s, r in dropped],
@@ -378,9 +414,9 @@ def main(argv=None):
         # X 帖草稿：标题 + 前 3 条 + 链接
         h = headings_for(loc, cfg)
         rtl = loc.split("-")[0] in RTL
-        x_order = ["feat", "perf", "breaking", "fix", "other"]
+        x_order = ["breaking", "feat", "perf", "fix", "other"]
         top = sorted(items, key=lambda it: x_order.index(it["group"]))[:3]
-        name = (json.load(open(a.app_names, encoding="utf-8")).get(loc) if a.app_names else None) or a.app_name
+        name = app_names.get(loc) or a.app_name
         post_lines = [f"{name} {version} {h['title']}".strip()] + [bullet(it["text"][loc], rtl) for it in top]
         if a.url:
             post_lines.append(a.url)

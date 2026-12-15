@@ -34,6 +34,22 @@ Copy the whole `app-release-notes/` folder into your tool's skills directory (fo
 - `review.csv`（逐条审阅与补译文用）、`report.json`（字数、缺译文、丢弃的提交）、可选的 `sparkle-item.xml` 片段。
 - 各渠道的更新帖草稿（见第 7 节模板），由 agent 按模板改写。
 
+## 最快上手 / Quick start（5 分钟）
+
+在应用仓库根目录运行（把 skill 放在别处时，改成脚本的实际路径）：
+
+```bash
+python3 path/to/app-release-notes/scripts/release_notes.py --from v1.2.0 --to v1.3.0 \
+  --locales zh-Hans,en,ja,de,ar --app-name 随手兜 --out notes/
+```
+
+1. 看终端摘要：丢了哪些提交、哪些是「非约定式提交」、各语言缺几条译文。
+2. 打开 `notes/review.csv`，把每行改成用户视角的句子，补齐各语言列（让 agent 按第 3、6 节改写即可）。
+3. 加上 `--translations notes/review.csv --strict` 再跑一次；退出码为 0 就说明没有缺译文、没有超长。
+4. 把 `notes/<locale>/whats-new.txt` 逐个语言粘贴到 App Store Connect「此版本的新增内容」；官网版用 `release-notes.html` 和 `sparkle-item.xml`。
+
+提交信息用中文写也可以：描述里有汉字的提交会自动当作中文原文（填进 zh-Hans / zh-CN 列），有假名的当作日文，其余按 `--source-locale`（默认 en）处理。
+
 ## 1. 流程总览
 
 1. **定版本号**：确认这次的 `CFBundleShortVersionString` 和 `CFBundleVersion`（第 2 节）。
@@ -225,7 +241,7 @@ python3 scripts/release_notes.py --repo /path/to/app --from v1.2.0 --to v1.3.0 \
 | `--version` | 对外版本号，默认取 `--to` 去掉开头的 `v` |
 | `--build` | 构建号，写进 Sparkle 片段的 `sparkle:version` |
 | `--locales` | 逗号分隔的语言列表 |
-| `--source-locale` | 提交信息所用语言，默认 `en`；该语言缺译文时直接用提交描述 |
+| `--source-locale` | 提交信息默认所用语言，默认 `en`；该语言缺译文时直接用提交描述。描述含汉字的提交自动归为 zh-Hans（或列表里的其他 zh 语言），含假名的归为 ja |
 | `--translations` | 译文表 CSV（列 `hash,<locale>,...`）或 JSON（`{hash: {locale: 文本}}`）；`review.csv` 填好后可直接作为译文表 |
 | `--config` | JSON：`headings`、`keep_types`、`drop_types`、`exclude_hashes` |
 | `--app-name` / `--app-names` | 应用名，或各语言应用名 JSON |
@@ -251,7 +267,7 @@ notes/
     x-post-draft.txt
 ```
 
-已验证（Linux，临时 git 仓库，17 条提交，含合并提交和 trailer）：正确丢弃 chore、ci、test、docs、refactor、合并提交，以及带 `Release-Notes: skip` 的提交；`feat!` 归入重要变更；描述末尾的 `(#42)` 被去掉；提交正文里的 `User-Note-zh-Hans/en/ja/de/ar/zh-Hant` 被直接采用，并预填进 `review.csv`；zh-Hans、en、ja、de、ar 以及 zh-CN、zh-TW、th、hi、ko、fr 都生成了本地化标题的文件；把填好的 `review.csv` 作为 `--translations` 重新运行后，补上的译文出现在各语言输出里；把上限临时调到 300 时标记「超长」，并在 `--strict` 下以 1 退出；给错标签时 git 报错并以非 0 退出；Sparkle 片段（带和不带 `--notes-base-url`）都能被 XML 解析器解析。
+已验证（Linux，临时 git 仓库，17 条提交，含合并提交和 trailer）：正确丢弃 chore、ci、test、docs、refactor、合并提交，以及带 `Release-Notes: skip` 的提交；`feat!` 归入重要变更；描述末尾的 `(#42)` 被去掉；提交正文里的 `User-Note-zh-Hans/en/ja/de/ar/zh-Hant` 被直接采用，并预填进 `review.csv`；zh-Hans、en、ja、de、ar 以及 zh-CN、zh-TW、th、hi、ko、fr 都生成了本地化标题的文件；把填好的 `review.csv` 作为 `--translations` 重新运行后，补上的译文出现在各语言输出里；把上限临时调到 300 时标记「超长」，并在 `--strict` 下以 1 退出；给错标签时 git 报错并以非 0 退出；中文提交描述自动进 zh-Hans 列而不是 en 列；范围内没有可用提交时给出警告（`--strict` 下退出码 1）；`--translations`/`--config` 文件不存在或 JSON 写错时给出明确报错（退出码 2）；Sparkle 片段（带和不带 `--notes-base-url`）都能被 XML 解析器解析。
 
 ## 9. 发布前检查清单
 

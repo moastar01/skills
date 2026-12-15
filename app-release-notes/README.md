@@ -19,6 +19,20 @@ Copy the whole `app-release-notes/` folder into your tool's skills directory (fo
 
 Inputs: repo path, start/end tags, version (and build), locale list. Outputs: per-locale release notes, plain-text What's New, App Store Connect JSON/CSV, X drafts, a review sheet and a check report.
 
+## 最快上手 / Quick start
+
+```bash
+cd /path/to/your-app-repo
+python3 path/to/app-release-notes/scripts/release_notes.py --from v1.2.0 --to v1.3.0 \
+  --locales zh-Hans,en,ja,de,ar --app-name 随手兜 --out notes/
+# 改好 notes/review.csv 后 / after editing notes/review.csv:
+python3 path/to/app-release-notes/scripts/release_notes.py --from v1.2.0 --to v1.3.0 \
+  --locales zh-Hans,en,ja,de,ar --translations notes/review.csv --strict --out notes/
+```
+
+然后把 `notes/<locale>/whats-new.txt` 逐个语言粘贴到 App Store Connect。中文写的提交会自动归入中文列。
+Then paste `notes/<locale>/whats-new.txt` into App Store Connect per locale. Commits written in Chinese are detected and treated as the zh-Hans source.
+
 ## 文件 / Files
 
 | 文件 | 说明 / Description |
